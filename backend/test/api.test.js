@@ -88,15 +88,38 @@ test("CRUD de libros y flujo completo de préstamo", async (t) => {
   });
   assert.equal(updated.data.book.title, "Libro de prueba 2");
 
-  // Préstamo: pedir, aprobar (resta un ejemplar), no se puede borrar el libro, devolver
+  const stock = async () => (await call("GET", `/books/${id}`, { token: staff })).data.book.availableCopies;
+
+  // Cancelar: pedir reserva el único ejemplar y cancelar lo devuelve al stock.
+  const first = await call("POST", "/loans", { token: student, body: { bookId: id } });
+  assert.equal(first.status, 201);
+  assert.equal(first.data.book.availableCopies, 0); // Se agotó apenas se pidió.
+  assert.match(first.data.message, /último ejemplar/);
+  assert.equal((await call("DELETE", `/loans/${first.data.loan.id}`, { token: student })).status, 200);
+  assert.equal(await stock(), 1);
+
+  // Préstamo: pedir (reserva), aprobar (sigue agotado), no se puede borrar el libro, devolver (vuelve)
   const loan = await call("POST", "/loans", { token: student, body: { bookId: id } });
   assert.equal(loan.status, 201);
+  assert.equal(await stock(), 0);
   const approved = await call("PATCH", `/loans/${loan.data.loan.id}`, { token: staff, body: { action: "aprobar" } });
   assert.equal(approved.data.loan.status, "aprobado");
-  assert.equal((await call("GET", `/books/${id}`, { token: staff })).data.book.availableCopies, 0);
+  assert.equal(await stock(), 0);
   assert.equal((await call("DELETE", `/books/${id}`, { token: staff })).status, 409);
+  // Con el stock en cero no se puede bajar el total a 0 ejemplares.
+  const tooLow = await call("PUT", `/books/${id}`, {
+    token: staff,
+    body: { title: "Libro de prueba 2", author: "Autor de prueba", category: "Pruebas", year: 2024, totalCopies: 0 },
+  });
+  assert.equal(tooLow.status, 400);
   const returned = await call("PATCH", `/loans/${loan.data.loan.id}`, { token: staff, body: { action: "devolver" } });
   assert.equal(returned.data.loan.status, "devuelto");
+  assert.equal(returned.data.book.availableCopies, 1);
+
+  // Rechazar: el ejemplar reservado vuelve al stock.
+  const third = await call("POST", "/loans", { token: student, body: { bookId: id } });
+  await call("PATCH", `/loans/${third.data.loan.id}`, { token: staff, body: { action: "rechazar" } });
+  assert.equal(await stock(), 1);
 
   // Eliminar
   assert.equal((await call("DELETE", `/books/${id}`, { token: staff })).status, 200);

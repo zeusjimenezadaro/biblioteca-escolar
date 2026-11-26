@@ -1,21 +1,28 @@
 // Detalle de un libro. Alumno: pedir préstamo. Personal: editar o eliminar.
+// Se abre al instante con los datos del catálogo y muestra el stock en vivo: al pedir el último
+// ejemplar, o si otro alumno lo pidió antes, aparece el aviso de que se agotó.
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
 import { useTheme } from "../../../theme/ThemeProvider";
-import { useLoader } from "../../../hooks/useLoader";
+import { findInCache, useLoader } from "../../../hooks/useLoader";
 import { useResponsive } from "../../../hooks/useResponsive";
 import { booksService, loansService } from "../../../services";
+import { ApiError } from "../../../services/api";
+import { publishBook, removeBook } from "../../../utils/bookCache";
 import { can } from "../../../utils/roles";
+import { Cover } from "../../../components/BookCard";
 import Button from "../../../components/Button";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 import InfoRow from "../../../components/InfoRow";
 import Message from "../../../components/Message";
+import { FadeIn, Skeleton } from "../../../components/Motion";
 import Screen from "../../../components/Screen";
-import { ErrorState, Loading } from "../../../components/StateViews";
+import StockBar from "../../../components/StockBar";
+import { ErrorState } from "../../../components/StateViews";
+import type { Book, Page } from "../../../types";
 
 export default function BookDetail() {
   const { s, colors } = useTheme();
@@ -23,7 +30,12 @@ export default function BookDetail() {
   const toast = useToast();
   const { isWide } = useResponsive();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const book = useLoader(() => booksService.get(Number(id)).then((r) => r.book), [id]);
+  const bookId = Number(id);
+  const book = useLoader(() => booksService.get(bookId).then((r) => r.book), [id], {
+    cacheKey: "book",
+    // Mientras llega la respuesta, usa el libro que ya estaba en el catálogo.
+    initial: () => findInCache<Page<Book>, Book>("catalog", (p) => p.items.find((b) => b.id === bookId)),
+  });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
   const [askDelete, setAskDelete] = useState(false);
@@ -32,10 +44,15 @@ export default function BookDetail() {
     setBusy(true);
     setMessage(null);
     try {
-      const r = await loansService.request(Number(id));
+      const r = await loansService.request(bookId);
+      publishBook(r.book); // El stock nuevo se ve acá y en el catálogo.
       setMessage({ type: "success", text: r.message });
     } catch (e) {
       setMessage({ type: "error", text: e instanceof Error ? e.message : "No se pudo pedir el préstamo." });
+      // Si se agotó mientras mirabas, trae el stock real para mostrarlo.
+      if (e instanceof ApiError && e.status === 409) {
+        booksService.get(bookId).then((r) => publishBook(r.book)).catch(() => {});
+      }
     } finally {
       setBusy(false);
     }
@@ -44,9 +61,10 @@ export default function BookDetail() {
   async function remove() {
     setBusy(true);
     try {
-      const r = await booksService.remove(Number(id));
+      const r = await booksService.remove(bookId);
+      removeBook(bookId); // Desaparece del catálogo sin recargarlo.
       toast({ type: "success", text: r.message });
-      router.back(); // Vuelve al catálogo, que se recarga solo.
+      router.back();
     } catch (e) {
       setAskDelete(false);
       setMessage({ type: "error", text: e instanceof Error ? e.message : "No se pudo eliminar." });
@@ -54,8 +72,15 @@ export default function BookDetail() {
     }
   }
 
-  if (book.loading) return <Loading />;
-  if (book.error || !book.data) {
+  if (book.loading) {
+    return (
+      <Screen narrow>
+        <Skeleton height={230} />
+        <Skeleton height={160} />
+      </Screen>
+    );
+  }
+  if (!book.data) {
     return (
       <Screen narrow>
         <ErrorState text={book.error || "El libro no existe."} onRetry={book.retry} />
@@ -63,38 +88,55 @@ export default function BookDetail() {
     );
   }
   const b = book.data;
-  const available = b.availableCopies > 0;
+  const soldOut = b.availableCopies <= 0;
 
   return (
     <Screen narrow refreshing={book.refreshing} onRefresh={book.refresh}>
       <Stack.Screen options={{ title: b.title }} />
 
       {/* Portada y datos principales (en pantallas anchas, uno al lado del otro) */}
-      <View style={[s.card, { flexDirection: isWide ? "row" : "column", gap: 16, alignItems: isWide ? "flex-start" : "center" }]}>
-        <View style={{ width: 110, height: 150, borderRadius: 14, backgroundColor: colors.accentSoft, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="book" size={56} color={colors.accent} />
+      <FadeIn>
+        <View style={[s.card, { flexDirection: isWide ? "row" : "column", gap: 16, alignItems: isWide ? "flex-start" : "center", padding: 20 }]}>
+          <Cover book={b} width={120} height={176} />
+          <View style={{ flex: isWide ? 1 : undefined, alignSelf: "stretch", gap: 8, alignItems: isWide ? "flex-start" : "center" }}>
+            <Text style={s.eyebrow}>{b.category.toUpperCase()}</Text>
+            <Text style={[s.h1, { textAlign: isWide ? "left" : "center", fontSize: 25, lineHeight: 31 }]}>{b.title}</Text>
+            <Text style={[s.text, { color: colors.muted }]}>{b.author}</Text>
+            <View style={{ alignSelf: "stretch", marginTop: 6 }}>
+              <StockBar available={b.availableCopies} total={b.totalCopies} big />
+            </View>
+          </View>
         </View>
-        <View style={{ flex: isWide ? 1 : undefined, gap: 6, alignItems: isWide ? "flex-start" : "center" }}>
-          <Text style={[s.h1, { textAlign: isWide ? "left" : "center", fontSize: 24, lineHeight: 30 }]}>{b.title}</Text>
-          <Text style={[s.text, { color: colors.muted }]}>{b.author}</Text>
-          <Text style={[s.text, { fontWeight: "700", color: available ? colors.success : colors.error }]}>
-            {available ? `${b.availableCopies} de ${b.totalCopies} ejemplares disponibles` : "Sin ejemplares disponibles"}
-          </Text>
-        </View>
-      </View>
+      </FadeIn>
 
-      <View style={s.card}>
-        <InfoRow label="Categoría" value={b.category} />
-        <InfoRow label="Año" value={b.year ? String(b.year) : "—"} />
-        <InfoRow label="ISBN" value={b.isbn ?? "—"} />
-        {b.description ? <Text style={[s.text, { marginTop: 4 }]}>{b.description}</Text> : null}
-      </View>
+      {/* Aviso fijo cuando no quedan ejemplares */}
+      {soldOut ? (
+        <FadeIn>
+          <Message type="error" text="¡Se agotó! No quedan ejemplares. Volvé a fijarte cuando alguien lo devuelva." />
+        </FadeIn>
+      ) : null}
+
+      <FadeIn index={1}>
+        <View style={s.card}>
+          <InfoRow label="Categoría" value={b.category} />
+          <InfoRow label="Año" value={b.year ? String(b.year) : "—"} />
+          <InfoRow label="ISBN" value={b.isbn ?? "—"} />
+          <InfoRow label="Ejemplares" value={`${b.availableCopies} disponibles de ${b.totalCopies}`} />
+          {b.description ? <Text style={[s.text, { marginTop: 4 }]}>{b.description}</Text> : null}
+        </View>
+      </FadeIn>
 
       {message ? <Message type={message.type} text={message.text} /> : null}
 
       {/* Acciones según el rol */}
       {can.requestLoans(user) ? (
-        <Button label="Pedir préstamo" icon="hand-left-outline" onPress={requestLoan} loading={busy} disabled={!available} />
+        <Button
+          label={soldOut ? "Agotado" : "Pedir préstamo"}
+          icon={soldOut ? "close-circle-outline" : "hand-left-outline"}
+          onPress={requestLoan}
+          loading={busy}
+          disabled={soldOut}
+        />
       ) : null}
       {can.manageBooks(user) ? (
         <View style={s.row}>

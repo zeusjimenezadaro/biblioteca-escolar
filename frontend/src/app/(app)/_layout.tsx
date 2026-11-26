@@ -1,6 +1,7 @@
 // Pantallas con sesión: las pestañas y las pantallas de detalle que se abren encima.
 import { Stack } from "expo-router";
 import { useTheme } from "../../theme/ThemeProvider";
+import GradientHeader from "../../components/GradientHeader";
 import ThemeToggle from "../../components/ThemeToggle";
 
 export default function AppLayout() {
@@ -8,9 +9,9 @@ export default function AppLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.header },
+        headerBackground: () => <GradientHeader />,
         headerTintColor: "#ffffff",
-        headerTitleStyle: { fontWeight: "700" },
+        headerTitleStyle: { fontWeight: "900" },
         contentStyle: { backgroundColor: colors.bg },
         headerRight: () => <ThemeToggle />,
         headerBackTitle: "Volver",

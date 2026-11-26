@@ -68,7 +68,7 @@ Para cambiar algo, copiá `.env.example` como `.env` y editalo:
 npm run setup
 ```
 
-Crea las 6 tablas, las 3 cuentas de prueba y 12 libros. Se puede repetir sin problema: no borra ni duplica datos.
+Crea las 6 tablas, las 3 cuentas de prueba y 85 libros de 13 categorías, y recalcula el stock según los préstamos activos. Se puede repetir sin problema: no borra ni duplica datos.
 
 ### 2.5 Encender la API
 

@@ -7,6 +7,7 @@ import * as WebBrowser from "expo-web-browser";
 import { ApiError, configureApi } from "../services/api";
 import { authService } from "../services";
 import { clearSession, loadSession, saveSession } from "../storage/session";
+import { clearCache } from "../hooks/useLoader";
 import type { Provider, Session, User } from "../types";
 
 type Status = "loading" | "signedOut" | "signedIn";
@@ -45,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session.current = null;
     setUserState(null);
     setStatus("signedOut");
+    clearCache(); // La próxima cuenta no ve los datos guardados de esta.
     await clearSession();
   }, []);
 

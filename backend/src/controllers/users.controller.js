@@ -1,6 +1,8 @@
 // Gestión de usuarios: exclusiva del administrador.
 import * as users from "../repositories/users.repository.js";
 import * as tokens from "../repositories/tokens.repository.js";
+import * as books from "../repositories/books.repository.js";
+import { transaction } from "../config/database.js";
 import { parseId, validateUserUpdate } from "../validation/validators.js";
 import { badRequest, notFound } from "../utils/http-error.js";
 
@@ -26,6 +28,9 @@ export async function update(req, res) {
 export async function remove(req, res) {
   const id = parseId(req.params.id);
   if (id === req.user.id) throw badRequest("No podés eliminar tu propia cuenta.");
-  if (!(await users.remove(id))) throw notFound("El usuario no existe.");
+  await transaction(async (connection) => {
+    await books.releaseForUser(id, connection); // Sus ejemplares reservados o prestados vuelven al stock.
+    if (!(await users.remove(id, connection))) throw notFound("El usuario no existe.");
+  });
   res.json({ ok: true, message: "Usuario eliminado." });
 }

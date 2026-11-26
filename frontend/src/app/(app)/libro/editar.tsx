@@ -8,13 +8,14 @@ import { useTheme } from "../../../theme/ThemeProvider";
 import { useResponsive } from "../../../hooks/useResponsive";
 import { booksService } from "../../../services";
 import { ApiError } from "../../../services/api";
+import { publishBook } from "../../../utils/bookCache";
 import { can } from "../../../utils/roles";
 import { validateBookForm } from "../../../utils/validation";
 import Button from "../../../components/Button";
 import Message from "../../../components/Message";
 import Screen from "../../../components/Screen";
 import TextField from "../../../components/TextField";
-import { Loading } from "../../../components/StateViews";
+import { FadeIn, Skeleton } from "../../../components/Motion";
 import type { BookInput, FieldErrors } from "../../../types";
 
 const EMPTY: BookInput = { title: "", author: "", isbn: "", category: "", year: "", totalCopies: "1", description: "" };
@@ -67,6 +68,7 @@ export default function BookForm() {
     setSaving(true);
     try {
       const r = editing ? await booksService.update(Number(id), form) : await booksService.create(form);
+      if (editing) publishBook(r.book); // El detalle y el catálogo muestran los datos nuevos al volver.
       toast({ type: "success", text: r.message });
       router.back();
     } catch (e) {
@@ -76,7 +78,13 @@ export default function BookForm() {
     }
   }
 
-  if (loading) return <Loading />;
+  if (loading) {
+    return (
+      <Screen narrow>
+        <Skeleton height={520} />
+      </Screen>
+    );
+  }
 
   // En pantallas anchas, algunos campos van de a dos por fila.
   const pair = { flexDirection: isWide ? ("row" as const) : ("column" as const), gap: 14 };
@@ -84,6 +92,7 @@ export default function BookForm() {
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Stack.Screen options={{ title: editing ? "Editar libro" : "Agregar libro" }} />
       <Screen narrow={!isWide}>
+        <FadeIn>
         <View style={[s.card, { gap: 14 }]}>
           <Text style={s.h2}>{editing ? "Editar libro" : "Nuevo libro"}</Text>
           <TextField label="Título *" value={form.title} onChangeText={set("title")} error={errors.title} maxLength={200} />
@@ -112,6 +121,7 @@ export default function BookForm() {
             <Button grow label={editing ? "Guardar" : "Agregar"} icon="save-outline" onPress={save} loading={saving} />
           </View>
         </View>
+        </FadeIn>
       </Screen>
     </KeyboardAvoidingView>
   );

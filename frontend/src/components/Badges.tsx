@@ -3,30 +3,39 @@ import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../theme/ThemeProvider";
 import { ROLE_ICONS, ROLE_LABELS, STATUS_LABELS } from "../utils/roles";
+import type { Colors } from "../theme/colors";
 import type { LoanStatus, Role } from "../types";
 
-export function RoleBadge({ role }: { role: Role }) {
+// Pendiente = naranja, prestado = rosa, devuelto = turquesa, rechazado = rojo.
+export function statusColor(status: LoanStatus, colors: Colors) {
+  return {
+    pendiente: { bg: colors.warningSoft, fg: colors.warning, icon: "time" as const },
+    aprobado: { bg: colors.accentSoft, fg: colors.accent, icon: "book" as const },
+    devuelto: { bg: colors.tealSoft, fg: colors.teal, icon: "checkmark-done" as const },
+    rechazado: { bg: colors.errorSoft, fg: colors.error, icon: "close" as const },
+  }[status];
+}
+
+export function RoleBadge({ role, onHero, center }: { role: Role; onHero?: boolean; center?: boolean }) {
   const { s, colors } = useTheme();
+  // Sobre el degradado, la insignia va blanca translúcida.
+  const bg = onHero ? "rgba(255,255,255,0.22)" : colors.accentSoft;
+  const fg = onHero ? "#ffffff" : colors.accent;
   return (
-    <View style={[s.badge, { backgroundColor: colors.accentSoft }]}>
-      <Ionicons name={ROLE_ICONS[role]} size={14} color={colors.accent} />
-      <Text style={[s.badgeText, { color: colors.accent }]}>{ROLE_LABELS[role]}</Text>
+    <View style={[s.badge, { backgroundColor: bg }, center && { alignSelf: "center" }]}>
+      <Ionicons name={ROLE_ICONS[role]} size={14} color={fg} />
+      <Text style={[s.badgeText, { color: fg }]}>{ROLE_LABELS[role]}</Text>
     </View>
   );
 }
 
 export function StatusBadge({ status }: { status: LoanStatus }) {
   const { s, colors } = useTheme();
-  // Pendiente = amarillo, prestado = azul, devuelto = verde, rechazado = rojo.
-  const palette = {
-    pendiente: [colors.warningSoft, colors.warning],
-    aprobado: [colors.accentSoft, colors.accent],
-    devuelto: [colors.successSoft, colors.success],
-    rechazado: [colors.errorSoft, colors.error],
-  }[status];
+  const tone = statusColor(status, colors);
   return (
-    <View style={[s.badge, { backgroundColor: palette[0] }]}>
-      <Text style={[s.badgeText, { color: palette[1] }]}>{STATUS_LABELS[status]}</Text>
+    <View style={[s.badge, { backgroundColor: tone.bg }]}>
+      <Ionicons name={tone.icon} size={13} color={tone.fg} />
+      <Text style={[s.badgeText, { color: tone.fg }]}>{STATUS_LABELS[status]}</Text>
     </View>
   );
 }

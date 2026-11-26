@@ -31,16 +31,16 @@ export async function findById(id, connection = pool) {
 }
 
 // Préstamos pendientes o aprobados de un alumno (para limitar cuántos puede tener).
-export async function countActive(userId) {
-  const [[row]] = await pool.execute(
+export async function countActive(userId, connection = pool) {
+  const [[row]] = await connection.execute(
     "SELECT COUNT(*) AS total FROM loans WHERE user_id = ? AND status IN ('pendiente', 'aprobado')",
     [userId],
   );
   return row.total;
 }
 
-export async function hasActiveForBook(userId, bookId) {
-  const [rows] = await pool.execute(
+export async function hasActiveForBook(userId, bookId, connection = pool) {
+  const [rows] = await connection.execute(
     "SELECT id FROM loans WHERE user_id = ? AND book_id = ? AND status IN ('pendiente', 'aprobado') LIMIT 1",
     [userId, bookId],
   );
@@ -55,9 +55,9 @@ export async function countActiveForBook(bookId) {
   return row.total;
 }
 
-export async function create(userId, bookId) {
-  const [result] = await pool.execute("INSERT INTO loans (user_id, book_id) VALUES (?, ?)", [userId, bookId]);
-  return findById(result.insertId);
+export async function create(userId, bookId, connection = pool) {
+  const [result] = await connection.execute("INSERT INTO loans (user_id, book_id) VALUES (?, ?)", [userId, bookId]);
+  return findById(result.insertId, connection);
 }
 
 // Bloquea la fila del préstamo hasta terminar la transacción (evita aprobar dos veces a la vez).
@@ -80,8 +80,8 @@ export async function setStatus(id, status, deciderId, connection) {
   }
 }
 
-export async function remove(id) {
-  const [result] = await pool.execute("DELETE FROM loans WHERE id = ?", [id]);
+export async function remove(id, connection = pool) {
+  const [result] = await connection.execute("DELETE FROM loans WHERE id = ?", [id]);
   return result.affectedRows > 0;
 }
 

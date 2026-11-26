@@ -83,15 +83,18 @@ Los **accesos rápidos** llevan directo a lo que más usa cada rol.
 
 1. Usá el buscador para encontrar libros por **título, autor o ISBN**.
 2. Tocá una **categoría** (Novela, Ciencia, etc.) para filtrar. «Todas» quita el filtro.
-3. Cada tarjeta muestra cuántos ejemplares quedan disponibles (en verde) o «Sin ejemplares» (en rojo).
+3. Cada tarjeta muestra una **barra de stock**: turquesa si hay varios ejemplares, naranja con «¡Queda 1!» si queda uno solo,
+   y roja con «¡Agotado!» (y el sello **AGOTADO** sobre la portada) si no queda ninguno.
 4. Tocá un libro para ver su **detalle**.
 5. Si hay muchos libros, abajo aparece **Cargar más**.
 
 ### Pedir un préstamo (alumno)
 
 1. Entrá al detalle del libro.
-2. Tocá **Pedir préstamo**. Aparece el mensaje «Préstamo solicitado».
-3. Esperá a que el bibliotecario lo apruebe. Podés tener hasta **3** préstamos activos o pendientes, y uno solo por libro.
+2. Tocá **Pedir préstamo**. Aparece el mensaje «Préstamo solicitado» y el ejemplar **queda reservado para vos**: el stock baja en el momento.
+3. Si te llevaste el último, aparece «¡Te llevaste el último ejemplar!» y el libro queda **agotado** para los demás.
+4. Si el libro está agotado, el botón dice **Agotado** y aparece el aviso «¡Se agotó!». Volvé a fijarte cuando alguien lo devuelva.
+5. Esperá a que el bibliotecario lo apruebe. Podés tener hasta **3** préstamos activos o pendientes, y uno solo por libro.
 
 ### Agregar, editar o eliminar libros (bibliotecario y administrador)
 
@@ -107,13 +110,13 @@ Los **accesos rápidos** llevan directo a lo que más usa cada rol.
 
 - Filtrá por estado: **Pendiente** (esperando aprobación), **Prestado** (lo tenés vos), **Devuelto** o **Rechazado**.
 - Los prestados muestran la **fecha límite de devolución** (14 días). Si se pasa, aparece «⚠ Devolución vencida».
-- Para cancelar un pedido **pendiente**, tocá **Cancelar pedido** y confirmá.
+- Para cancelar un pedido **pendiente**, tocá **Cancelar pedido** y después **Sí, cancelar**. El ejemplar vuelve al catálogo.
 
 ### Bibliotecario y administrador: «Préstamos»
 
 - Al entrar se ven los **pendientes**, que son los que hay que revisar.
-- **Aprobar:** el libro pasa a «Prestado» y se descuenta un ejemplar.
-- **Rechazar:** el pedido queda «Rechazado».
+- **Aprobar:** el libro pasa a «Prestado» (el ejemplar ya estaba reservado desde el pedido).
+- **Rechazar:** el pedido queda «Rechazado» y el ejemplar reservado vuelve al stock.
 - **Registrar devolución:** en los prestados, cuando el alumno devuelve el libro. El ejemplar vuelve a estar disponible.
 - El **administrador** también puede **eliminar registros** de préstamos devueltos o rechazados.
 
@@ -147,5 +150,5 @@ No podés cambiar tu propio rol, desactivarte ni eliminarte, para no quedarte si
 | «Tu sesión expiró. Volvé a iniciar sesión.» | Ingresá de nuevo. |
 | «No tenés permiso para realizar esta acción.» | Esa acción no corresponde a tu rol. |
 | «Tu cuenta está desactivada.» | Pedile a un administrador que la active. |
-| «No hay ejemplares disponibles de este libro.» | Esperá a que alguien lo devuelva. |
+| «¡Se agotó! No quedan ejemplares de «…».» | Otro alumno pidió el último. Esperá a que alguien lo devuelva o cancele su pedido. |
 | «Podés tener hasta 3 préstamos activos o pendientes.» | Devolvé o cancelá alguno antes de pedir otro. |

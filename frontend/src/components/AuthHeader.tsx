@@ -1,20 +1,24 @@
-// Encabezado de las pantallas de login y registro: logo, nombre y frase.
+// Encabezado de las pantallas de login y registro: logo, nombre y frase sobre el degradado del atardecer.
 import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../theme/ThemeProvider";
+import Hero from "./Hero";
+import { FadeIn } from "./Motion";
 
 export default function AuthHeader({ title, subtitle }: { title: string; subtitle: string }) {
   const { s } = useTheme();
   return (
-    <View style={[s.hero, { alignItems: "center", paddingVertical: 28 }]}>
-      <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name="library" size={34} color="#ffffff" />
-      </View>
-      <Text style={[s.heroText, { fontWeight: "800", letterSpacing: 1.2 }]}>BIBLIOTECA ESCOLAR</Text>
-      <Text accessibilityRole="header" style={[s.heroTitle, { textAlign: "center" }]}>
-        {title}
-      </Text>
-      <Text style={[s.heroText, { textAlign: "center" }]}>{subtitle}</Text>
-    </View>
+    <FadeIn>
+      <Hero style={{ alignItems: "center", paddingVertical: 30 }}>
+        <View style={{ width: 70, height: 70, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" }}>
+          <Ionicons name="library" size={36} color="#ffffff" />
+        </View>
+        <Text style={[s.heroText, { fontWeight: "900", letterSpacing: 3 }]}>BIBLIOTECA ESCOLAR</Text>
+        <Text accessibilityRole="header" style={[s.heroTitle, { textAlign: "center" }]}>
+          {title}
+        </Text>
+        <Text style={[s.heroText, { textAlign: "center" }]}>{subtitle}</Text>
+      </Hero>
+    </FadeIn>
   );
 }

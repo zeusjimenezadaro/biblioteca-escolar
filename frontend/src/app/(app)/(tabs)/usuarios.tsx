@@ -1,6 +1,6 @@
 // Gestión de usuarios (solo administrador): buscar, cambiar rol, activar/desactivar y eliminar.
 import { useEffect, useState } from "react";
-import { Switch, Text, View } from "react-native";
+import { LayoutAnimation, Switch, Text, View } from "react-native";
 import { Redirect } from "expo-router";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
@@ -15,7 +15,8 @@ import ConfirmDialog from "../../../components/ConfirmDialog";
 import Grid from "../../../components/Grid";
 import Screen from "../../../components/Screen";
 import TextField from "../../../components/TextField";
-import { Empty, ErrorState, Loading } from "../../../components/StateViews";
+import { FadeIn, Skeleton } from "../../../components/Motion";
+import { Empty, ErrorState } from "../../../components/StateViews";
 import type { Role, User } from "../../../types";
 
 const ROLES: Role[] = ["admin", "bibliotecario", "alumno"];
@@ -34,7 +35,7 @@ export default function Users() {
     return () => clearTimeout(timer);
   }, [text]);
 
-  const users = useLoader(() => usersService.list(q).then((r) => r.items), [q]);
+  const users = useLoader(() => usersService.list(q).then((r) => r.items), [q], { cacheKey: "users" });
 
   // Si alguien que no es admin llega acá (por ejemplo, con un enlace), vuelve al inicio.
   if (!can.manageUsers(me)) return <Redirect href="/" />;
@@ -58,6 +59,7 @@ export default function Users() {
     setBusyId(toDelete.id);
     try {
       const r = await usersService.remove(toDelete.id);
+      LayoutAnimation.configureNext(LayoutAnimation.create(260, "easeInEaseOut", "opacity")); // La tarjeta se va suave.
       users.setData((list) => list?.filter((x) => x.id !== toDelete.id) ?? null);
       toast({ type: "success", text: r.message });
     } catch (e) {
@@ -70,21 +72,26 @@ export default function Users() {
 
   return (
     <Screen refreshing={users.refreshing} onRefresh={users.refresh}>
-      <TextField label="Buscar usuarios" value={text} onChangeText={setText} placeholder="Nombre o correo" autoCapitalize="none" />
+      <TextField label="Buscar usuarios" icon="search" value={text} onChangeText={setText} placeholder="Nombre o correo" autoCapitalize="none" />
 
       {users.loading ? (
-        <Loading text="Cargando usuarios…" />
-      ) : users.error ? (
+        <Grid>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} height={230} />
+          ))}
+        </Grid>
+      ) : users.error && !users.data ? (
         <ErrorState text={users.error} onRetry={users.retry} />
       ) : !users.data?.length ? (
         <Empty icon="people-outline" title="Sin resultados" text="No hay usuarios que coincidan con la búsqueda." />
       ) : (
         <Grid>
-          {users.data.map((u) => {
+          {users.data.map((u, i) => {
             const self = u.id === me?.id; // No puede cambiarse a sí mismo.
             const busy = busyId === u.id;
             return (
-              <View key={u.id} style={[s.card, !u.active && { opacity: 0.7 }]}>
+              <FadeIn key={u.id} index={i}>
+              <View style={[s.card, !u.active && { opacity: 0.7 }]}>
                 <View style={s.row}>
                   <Avatar name={u.name} url={u.avatarUrl} size={44} />
                   <View style={{ flex: 1 }}>
@@ -112,11 +119,13 @@ export default function Users() {
                     disabled={self || busy}
                     onValueChange={(value) => update(u, { active: value })}
                     trackColor={{ true: colors.accent, false: colors.line }}
+                    thumbColor="#ffffff"
                   />
                 </View>
                 {self ? <Text style={s.small}>No podés cambiar tu propio rol ni desactivarte.</Text> : null}
                 {!self ? <Button small icon="trash-outline" variant="danger" label="Eliminar usuario" onPress={() => setToDelete(u)} disabled={busy} /> : null}
               </View>
+              </FadeIn>
             );
           })}
         </Grid>

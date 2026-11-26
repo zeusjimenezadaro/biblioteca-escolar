@@ -33,13 +33,13 @@ export async function update(req, res) {
   const id = parseId(req.params.id);
   const data = validateBook(req.body);
   const book = await transaction(async (connection) => {
-    const current = await books.findById(id, connection);
+    const current = await books.lock(id, connection);
     if (!current) throw notFound("El libro no existe.");
-    // No se puede bajar el total por debajo de los ejemplares que están prestados ahora.
+    // No se puede bajar el total por debajo de los ejemplares reservados o prestados ahora.
     const lent = current.totalCopies - current.availableCopies;
     if (data.totalCopies < lent) {
       throw badRequest("Revisá los datos ingresados.", {
-        totalCopies: `Hay ${lent} ejemplar(es) prestado(s): el total no puede ser menor.`,
+        totalCopies: `Hay ${lent} ejemplar(es) reservado(s) o prestado(s): el total no puede ser menor.`,
       });
     }
     return books.update(id, data, connection);

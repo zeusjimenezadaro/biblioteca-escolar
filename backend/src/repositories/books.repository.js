@@ -57,7 +57,36 @@ export async function remove(id) {
   return result.affectedRows > 0;
 }
 
-// Cambia los disponibles (+1 al devolver, -1 al aprobar) dentro de una transacción.
+// Lee el libro y bloquea su fila hasta terminar la transacción: si dos alumnos piden
+// el último ejemplar al mismo tiempo, el segundo espera y ya lo ve agotado.
+export async function lock(id, connection) {
+  const [rows] = await connection.execute(`SELECT ${COLUMNS} FROM books WHERE id = ? FOR UPDATE`, [id]);
+  return rows[0] ?? null;
+}
+
+// Cambia los disponibles dentro de una transacción:
+// -1 cuando un alumno lo pide (el ejemplar queda reservado), +1 cuando se rechaza, se cancela o se devuelve.
 export async function changeAvailable(id, delta, connection) {
   await connection.execute("UPDATE books SET available_copies = available_copies + ? WHERE id = ?", [delta, id]);
+}
+
+// Devuelve al stock los ejemplares reservados o prestados de un usuario (antes de eliminar su cuenta).
+export async function releaseForUser(userId, connection) {
+  await connection.execute(
+    `UPDATE books b
+       JOIN (SELECT book_id, COUNT(*) AS n FROM loans
+             WHERE user_id = ? AND status IN ('pendiente', 'aprobado') GROUP BY book_id) x ON x.book_id = b.id
+     SET b.available_copies = b.available_copies + x.n`,
+    [userId],
+  );
+}
+
+// Recalcula los disponibles de todo el catálogo a partir de los préstamos activos
+// (total menos los pedidos pendientes y los ejemplares prestados).
+export async function recalculateStock(connection = pool) {
+  await connection.execute(
+    `UPDATE books b
+     SET b.available_copies = GREATEST(0, b.total_copies - (
+       SELECT COUNT(*) FROM loans l WHERE l.book_id = b.id AND l.status IN ('pendiente', 'aprobado')))`,
+  );
 }

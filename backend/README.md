@@ -225,7 +225,7 @@ Errores: `400` validación · `403` sin permiso · `409` ISBN repetido.
 ### `PUT /api/books/:id` · 👤 bibliotecario o admin
 Mismo cuerpo que `POST`. Si cambia `totalCopies`, los disponibles se ajustan en la misma diferencia.
 Respuesta `200`: `{ "ok": true, "book": {...}, "message": "Libro actualizado." }`
-Errores: `400` validación o total menor que los ejemplares prestados · `403` · `404`.
+Errores: `400` validación o total menor que los ejemplares reservados o prestados · `403` · `404`.
 
 ### `DELETE /api/books/:id` · 👤 bibliotecario o admin
 Respuesta `200`: `{ "ok": true, "message": "Libro eliminado." }`
@@ -238,6 +238,11 @@ Errores: `403` · `404` · `409` el libro tiene préstamos pendientes o sin devo
 Todos requieren token 🔒.
 
 Estados: `pendiente` → `aprobado` (prestado) → `devuelto`, o `pendiente` → `rechazado`.
+
+**Stock:** el ejemplar se **reserva apenas el alumno lo pide** (`availableCopies - 1`), así nadie puede pedir un libro agotado.
+Vuelve al stock si el pedido se **rechaza**, se **cancela** o se **devuelve**. Cuando `availableCopies` llega a `0`, el libro está agotado
+y un nuevo pedido responde `409` con el mensaje «¡Se agotó! No quedan ejemplares de «…».». Cada cambio de stock se hace en una
+**transacción** que bloquea la fila del libro (`SELECT … FOR UPDATE`): si dos alumnos piden el último ejemplar a la vez, solo uno lo consigue.
 
 ### `GET /api/loans?status=`
 El alumno recibe solo sus préstamos; el personal, todos. `status` opcional: `pendiente`, `aprobado`, `rechazado` o `devuelto`.
@@ -254,22 +259,23 @@ Respuesta `200`:
 
 ### `POST /api/loans` · 👤 alumno
 Cuerpo: `{ "bookId": 4 }`
-Respuesta `201`: `{ "ok": true, "loan": {...}, "message": "Préstamo solicitado. Esperá la aprobación del bibliotecario." }`
-Errores: `400` · `403` · `404` libro inexistente · `409` sin ejemplares, ya hay un préstamo activo de ese libro, o se alcanzó el máximo de **3 préstamos** activos o pendientes.
+Reserva un ejemplar. La respuesta trae el libro con el stock nuevo; si era el último, el mensaje lo avisa.
+Respuesta `201`: `{ "ok": true, "loan": {...}, "book": { ..., "availableCopies": 0 }, "message": "¡Te llevaste el último ejemplar! El libro quedó agotado. Esperá la aprobación del bibliotecario." }`
+Errores: `400` · `403` · `404` libro inexistente · `409` libro agotado, ya hay un préstamo activo de ese libro, o se alcanzó el máximo de **3 préstamos** activos o pendientes.
 
 ### `PATCH /api/loans/:id` · 👤 bibliotecario o admin
 Cuerpo: `{ "action": "aprobar" }`, `{ "action": "rechazar" }` o `{ "action": "devolver" }`.
 
-- **aprobar:** solo pendientes; resta un ejemplar disponible y fija la devolución a 14 días.
-- **rechazar:** solo pendientes.
+- **aprobar:** solo pendientes; el ejemplar ya estaba reservado, así que el stock no cambia. Fija la devolución a 14 días.
+- **rechazar:** solo pendientes; el ejemplar reservado vuelve al stock.
 - **devolver:** solo aprobados; suma el ejemplar de nuevo.
 
 Se ejecuta en una **transacción** con bloqueo de fila, así dos personas no pueden aprobar el mismo préstamo a la vez.
-Respuesta `200`: `{ "ok": true, "loan": {...}, "message": "Préstamo aprobado." }`
-Errores: `400` acción inválida · `403` · `404` · `409` estado incorrecto o sin ejemplares.
+Respuesta `200`: `{ "ok": true, "loan": {...}, "book": {...}, "message": "Préstamo aprobado." }`
+Errores: `400` acción inválida · `403` · `404` · `409` estado incorrecto.
 
 ### `DELETE /api/loans/:id` · 👤 alumno o admin
-- **Alumno:** cancela su propio pedido **pendiente**.
+- **Alumno:** cancela su propio pedido **pendiente** (el ejemplar reservado vuelve al stock).
 - **Admin:** elimina registros que no estén prestados (primero hay que registrar la devolución).
 
 Respuesta `200`: `{ "ok": true, "message": "Pedido cancelado." }`

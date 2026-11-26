@@ -15,20 +15,34 @@ export function makeStyles(c: Colors) {
     center: { alignItems: "center", justifyContent: "center" },
 
     // Textos
-    eyebrow: { fontSize: 12, fontWeight: "800", letterSpacing: 1.2, color: c.accent },
-    h1: { fontSize: 28, lineHeight: 34, fontWeight: "800", color: c.ink },
-    h2: { fontSize: 20, lineHeight: 26, fontWeight: "700", color: c.ink },
-    h3: { fontSize: 16, lineHeight: 22, fontWeight: "700", color: c.ink },
+    eyebrow: { fontSize: 12, fontWeight: "900", letterSpacing: 1.6, color: c.accent },
+    h1: { fontSize: 28, lineHeight: 34, fontWeight: "900", color: c.ink, letterSpacing: -0.5 },
+    h2: { fontSize: 21, lineHeight: 27, fontWeight: "900", color: c.ink, letterSpacing: -0.3 },
+    h3: { fontSize: 16, lineHeight: 22, fontWeight: "800", color: c.ink },
     text: { fontSize: 15, lineHeight: 22, color: c.ink },
     muted: { fontSize: 14, lineHeight: 20, color: c.muted },
     small: { fontSize: 12, lineHeight: 16, color: c.muted },
     link: { fontSize: 15, fontWeight: "700", color: c.accent },
 
     // Tarjetas
-    card: { backgroundColor: c.card, borderRadius: 18, padding: 16, gap: 10, borderWidth: 1, borderColor: c.line },
-    hero: { backgroundColor: c.header, borderRadius: 22, padding: 20, gap: 8 },
-    heroTitle: { fontSize: 24, lineHeight: 30, fontWeight: "800", color: "#ffffff" },
-    heroText: { fontSize: 14, lineHeight: 20, color: "#c9cdea" },
+    card: {
+      backgroundColor: c.card,
+      borderRadius: 22,
+      padding: 16,
+      gap: 10,
+      borderWidth: 1,
+      borderColor: c.line,
+      // Sombra suave del color de acento (el «brillo neón»).
+      elevation: 3,
+      shadowColor: c.glow,
+      shadowOpacity: 0.12,
+      shadowRadius: 14,
+      shadowOffset: { width: 0, height: 6 },
+    },
+    hero: { borderRadius: 26, padding: 20, gap: 8, overflow: "hidden" },
+    heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: "900", color: "#ffffff", letterSpacing: -0.5 },
+    heroText: { fontSize: 14, lineHeight: 20, color: "rgba(255,255,255,0.88)" },
+    sectionTitle: { fontSize: 13, fontWeight: "900", letterSpacing: 1.6, color: c.muted, textTransform: "uppercase" },
 
     // Campos de formulario
     label: { fontSize: 14, fontWeight: "600", color: c.ink },
@@ -36,7 +50,7 @@ export function makeStyles(c: Colors) {
       minHeight: 50,
       borderWidth: 1,
       borderColor: c.line,
-      borderRadius: 12,
+      borderRadius: 14,
       paddingHorizontal: 14,
       paddingVertical: 12,
       fontSize: 16,
@@ -52,34 +66,36 @@ export function makeStyles(c: Colors) {
       minHeight: 50,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      borderRadius: 14,
+      borderRadius: 16,
       backgroundColor: c.accent,
       alignItems: "center",
       justifyContent: "center",
       flexDirection: "row",
       gap: 8,
+      overflow: "hidden",
     },
-    buttonText: { color: c.onAccent, fontSize: 16, fontWeight: "700", textAlign: "center", flexShrink: 1 },
+    buttonText: { color: c.onAccent, fontSize: 16, fontWeight: "800", textAlign: "center", flexShrink: 1, letterSpacing: 0.2 },
     buttonSecondary: { backgroundColor: c.card, borderWidth: 1.5, borderColor: c.accent },
     buttonSecondaryText: { color: c.accent },
     buttonDanger: { backgroundColor: c.error },
     buttonDangerText: { color: "#ffffff" },
-    buttonSmall: { minHeight: 40, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12 },
-    pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+    buttonSmall: { minHeight: 40, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 13 },
+    pressed: { opacity: 0.85 },
     disabled: { opacity: 0.45 },
 
     // Chips de filtro
     chip: {
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 20,
+      paddingHorizontal: 16,
+      paddingVertical: 9,
+      borderRadius: 22,
       borderWidth: 1,
       borderColor: c.line,
       backgroundColor: c.card,
+      overflow: "hidden",
     },
-    chipActive: { backgroundColor: c.accent, borderColor: c.accent },
-    chipText: { fontSize: 14, fontWeight: "600", color: c.ink },
-    chipTextActive: { color: c.onAccent },
+    chipActive: { borderColor: "transparent" },
+    chipText: { fontSize: 14, fontWeight: "700", color: c.ink },
+    chipTextActive: { color: "#ffffff" },
 
     // Mensajes (alto mínimo para que no cambie el tamaño entre uno corto y uno largo)
     message: { flexDirection: "row", gap: 10, alignItems: "center", minHeight: 52, padding: 12, borderRadius: 12 },
@@ -94,7 +110,7 @@ export function makeStyles(c: Colors) {
     avatarText: { fontSize: 20, fontWeight: "800", color: c.accent },
 
     // Estadísticas de la pantalla de inicio
-    statValue: { fontSize: 28, fontWeight: "800", color: c.ink, fontVariant: ["tabular-nums"] },
+    statValue: { fontSize: 30, fontWeight: "900", color: c.ink, fontVariant: ["tabular-nums"] },
     statLabel: { fontSize: 13, lineHeight: 18, color: c.muted },
 
     // Fila de dato (etiqueta y valor)
@@ -106,16 +122,16 @@ export function makeStyles(c: Colors) {
     fab: {
       position: "absolute",
       right: 20,
-      width: 58,
-      height: 58,
-      borderRadius: 29,
-      backgroundColor: c.accent,
+      width: 62,
+      height: 62,
+      borderRadius: 31,
+      overflow: "hidden",
       alignItems: "center",
       justifyContent: "center",
-      elevation: 6,
-      shadowColor: "#000",
-      shadowOpacity: 0.25,
-      shadowRadius: 8,
+      elevation: 8,
+      shadowColor: c.glow,
+      shadowOpacity: 0.5,
+      shadowRadius: 12,
       shadowOffset: { width: 0, height: 4 },
     },
 
@@ -124,8 +140,8 @@ export function makeStyles(c: Colors) {
     dividerLine: { flex: 1, height: 1, backgroundColor: c.line },
 
     // Ventana de confirmación
-    overlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", alignItems: "center", justifyContent: "center", padding: 24 },
-    dialog: { width: "100%", maxWidth: 420, backgroundColor: c.card, borderRadius: 20, padding: 20, gap: 12 },
+    overlay: { flex: 1, backgroundColor: "rgba(10,4,20,0.6)", alignItems: "center", justifyContent: "center", padding: 24 },
+    dialog: { width: "100%", maxWidth: 420, backgroundColor: c.card, borderRadius: 26, padding: 22, gap: 12, borderWidth: 1, borderColor: c.line },
 
     // Aviso emergente (toast)
     toast: {

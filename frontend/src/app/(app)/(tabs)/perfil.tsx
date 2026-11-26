@@ -14,7 +14,9 @@ import Avatar from "../../../components/Avatar";
 import Button from "../../../components/Button";
 import ConfirmDialog from "../../../components/ConfirmDialog";
 import InfoRow from "../../../components/InfoRow";
+import Hero from "../../../components/Hero";
 import Message from "../../../components/Message";
+import { FadeIn } from "../../../components/Motion";
 import Screen from "../../../components/Screen";
 import TextField from "../../../components/TextField";
 import type { FieldErrors, Provider } from "../../../types";
@@ -74,19 +76,25 @@ export default function Profile() {
   return (
     <Screen narrow>
       {/* Datos de la cuenta */}
-      <View style={[s.card, { alignItems: "center" }]}>
-        <Avatar name={user.name} url={user.avatarUrl} size={80} />
-        <Text style={[s.h2, { textAlign: "center" }]}>{user.name}</Text>
-        <Text style={s.muted}>{user.email}</Text>
-        <RoleBadge role={user.role} />
-      </View>
+      <FadeIn>
+        <Hero style={{ alignItems: "center", paddingVertical: 26 }}>
+          <View style={{ borderRadius: 46, borderWidth: 3, borderColor: "rgba(255,255,255,0.65)" }}>
+            <Avatar name={user.name} url={user.avatarUrl} size={84} />
+          </View>
+          <Text style={[s.heroTitle, { textAlign: "center", fontSize: 22, lineHeight: 28 }]}>{user.name}</Text>
+          <Text style={s.heroText}>{user.email}</Text>
+          <RoleBadge role={user.role} onHero center />
+        </Hero>
+      </FadeIn>
 
+      <FadeIn index={1}>
       <View style={s.card}>
         <Text style={s.h3}>Tu cuenta</Text>
         <InfoRow label="Miembro desde" value={formatDate(user.createdAt)} />
         <InfoRow label="Contraseña" value={user.hasPassword ? "Configurada" : "Sin contraseña (red social)"} />
         <InfoRow label="Redes vinculadas" value={providers.length ? providers.map((p) => PROVIDER_NAMES[p]).join(", ") : "Ninguna"} />
       </View>
+      </FadeIn>
 
       {/* Editar datos */}
       <View style={[s.card, { gap: 14 }]}>
@@ -122,7 +130,13 @@ export default function Profile() {
           <Ionicons name={isDark ? "moon" : "sunny"} size={20} color={colors.accent} />
           <Text style={s.label}>Modo oscuro</Text>
         </View>
-        <Switch accessibilityLabel="Modo oscuro" value={isDark} onValueChange={toggle} trackColor={{ true: colors.accent, false: colors.line }} />
+        <Switch
+          accessibilityLabel="Modo oscuro"
+          value={isDark}
+          onValueChange={() => toggle()} // Sin punto de origen: el círculo crece desde el centro.
+          trackColor={{ true: colors.accent, false: colors.line }}
+          thumbColor="#ffffff"
+        />
       </View>
 
       <Button label="Cerrar sesión" icon="log-out-outline" variant="danger" onPress={() => setAskLogout(true)} />

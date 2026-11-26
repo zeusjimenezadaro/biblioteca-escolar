@@ -19,7 +19,9 @@ export function Empty({ icon, title, text }: { icon: keyof typeof Ionicons.glyph
   const { s, colors } = useTheme();
   return (
     <View style={[s.card, s.center, { paddingVertical: 32 }]}>
-      <Ionicons name={icon} size={40} color={colors.muted} />
+      <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: colors.accentSoft, alignItems: "center", justifyContent: "center" }}>
+        <Ionicons name={icon} size={36} color={colors.accent} />
+      </View>
       <Text style={[s.h3, { textAlign: "center" }]}>{title}</Text>
       <Text style={[s.muted, { textAlign: "center" }]}>{text}</Text>
     </View>

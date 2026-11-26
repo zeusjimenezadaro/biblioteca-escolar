@@ -54,8 +54,8 @@ export async function updateAdmin(id, { role, active }) {
   return findById(id);
 }
 
-export async function remove(id) {
-  const [result] = await pool.execute("DELETE FROM users WHERE id = ?", [id]);
+export async function remove(id, connection = pool) {
+  const [result] = await connection.execute("DELETE FROM users WHERE id = ?", [id]);
   return result.affectedRows > 0;
 }
 

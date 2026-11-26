@@ -53,9 +53,10 @@ export const booksService = {
 // ----- Préstamos -----
 export const loansService = {
   list: (status?: LoanStatus) => api<{ items: Loan[] }>(`/loans${status ? `?status=${status}` : ""}`),
-  request: (bookId: number) => api<{ loan: Loan; message: string }>("/loans", { method: "POST", body: { bookId } }),
+  // Pedir reserva un ejemplar: la respuesta trae el libro con el stock nuevo.
+  request: (bookId: number) => api<{ loan: Loan; book: Book; message: string }>("/loans", { method: "POST", body: { bookId } }),
   act: (id: number, action: LoanAction) =>
-    api<{ loan: Loan; message: string }>(`/loans/${id}`, { method: "PATCH", body: { action } }),
+    api<{ loan: Loan; book: Book; message: string }>(`/loans/${id}`, { method: "PATCH", body: { action } }),
   remove: (id: number) => api<{ message: string }>(`/loans/${id}`, { method: "DELETE" }),
 };
 
