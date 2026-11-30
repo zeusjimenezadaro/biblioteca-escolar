@@ -63,6 +63,8 @@ Abajo hay una barra con pestañas. Lo que ves depende de tu rol:
 
 Arriba a la derecha está el botón 🌙/☀️ para cambiar entre **modo claro y oscuro**.
 
+El color principal de la app cambia según tu rol, para que sepas de un vistazo con qué cuenta entraste: **azul** para alumno, **verde azulado** para bibliotecario y **violeta** para administrador.
+
 En cualquier lista podés **deslizar hacia abajo** para actualizar los datos.
 
 ---
@@ -83,7 +85,7 @@ Los **accesos rápidos** llevan directo a lo que más usa cada rol.
 
 1. Usá el buscador para encontrar libros por **título, autor o ISBN**.
 2. Tocá una **categoría** (Novela, Ciencia, etc.) para filtrar. «Todas» quita el filtro.
-3. Cada tarjeta muestra una **barra de stock**: turquesa si hay varios ejemplares, naranja con «¡Queda 1!» si queda uno solo,
+3. Cada tarjeta muestra una **barra de stock**: verde si hay varios ejemplares, naranja con «¡Queda 1!» si queda uno solo,
    y roja con «¡Agotado!» (y el sello **AGOTADO** sobre la portada) si no queda ninguno.
 4. Tocá un libro para ver su **detalle**.
 5. Si hay muchos libros, abajo aparece **Cargar más**.

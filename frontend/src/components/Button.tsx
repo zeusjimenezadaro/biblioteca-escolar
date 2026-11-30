@@ -1,4 +1,4 @@
-// Botón reutilizable: principal (degradado atardecer), secundario o de peligro, con ícono y estado de carga.
+// Botón reutilizable: principal (degradado del color principal), secundario o de peligro, con ícono y estado de carga.
 // Se hunde con un resorte al tocarlo.
 import { ActivityIndicator, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -33,7 +33,7 @@ export default function Button({ label, onPress, variant = "primary", icon, load
       <View style={[s.button, small && s.buttonSmall, variant === "secondary" && s.buttonSecondary, variant === "danger" && s.buttonDanger]}>
         {/* El principal lleva el degradado de fondo */}
         {variant === "primary" ? (
-          <LinearGradient colors={colors.sunset} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+          <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
         ) : null}
         {loading ? <ActivityIndicator color={textColor} /> : icon ? <Ionicons name={icon} size={18} color={textColor} /> : null}
         <Text numberOfLines={1} style={[s.buttonText, { color: textColor }, small && { fontSize: 14 }]}>

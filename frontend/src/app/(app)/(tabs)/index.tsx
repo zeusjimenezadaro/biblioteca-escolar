@@ -6,7 +6,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useTheme } from "../../../theme/ThemeProvider";
 import { useLoader } from "../../../hooks/useLoader";
 import { statsService } from "../../../services";
-import { can, ROLE_LABELS } from "../../../utils/roles";
+import { can } from "../../../utils/roles";
 import { RoleBadge } from "../../../components/Badges";
 import Avatar from "../../../components/Avatar";
 import Grid from "../../../components/Grid";
@@ -17,24 +17,36 @@ import { ErrorState } from "../../../components/StateViews";
 import type { Href } from "expo-router";
 
 type IconName = keyof typeof Ionicons.glyphMap;
-type Tone = "accent" | "teal" | "warning" | "error";
+type Tone = "accent" | "info" | "success" | "warning" | "error";
+
+// Saludo según la hora del día.
+function greeting() {
+  const h = new Date().getHours();
+  return h < 6 ? "Buenas noches" : h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches";
+}
 
 // Tarjeta con un número grande (que cuenta hasta su valor) y su descripción.
+// Todas miden lo mismo (alto fijo y descripción de hasta 2 renglones), así la grilla queda pareja.
 function Stat({ icon, value, label, tone = "accent" }: { icon: IconName; value: number; label: string; tone?: Tone }) {
   const { s, colors } = useTheme();
   const palette = {
     accent: [colors.accentSoft, colors.accent],
-    teal: [colors.tealSoft, colors.teal],
+    info: [colors.infoSoft, colors.info],
+    success: [colors.successSoft, colors.success],
     warning: [colors.warningSoft, colors.warning],
     error: [colors.errorSoft, colors.error],
   }[tone];
   return (
-    <View style={[s.card, { minHeight: 132 }]}>
-      <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: palette[0], alignItems: "center", justifyContent: "center" }}>
+    <View style={[s.card, s.stat]} accessible accessibilityLabel={`${label}: ${value}`}>
+      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: palette[0], alignItems: "center", justifyContent: "center" }}>
         <Ionicons name={icon} size={21} color={palette[1]} />
       </View>
-      <CountUp value={value} style={s.statValue} />
-      <Text style={s.statLabel}>{label}</Text>
+      <View>
+        <CountUp value={value} style={s.statValue} />
+        <Text numberOfLines={2} style={[s.statLabel, { height: 36 }]}>
+          {label}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -47,14 +59,18 @@ function Shortcut({ icon, title, text, href }: { icon: IconName; title: string; 
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={() => router.push(href)}
-      style={[s.card, { flexDirection: "row", alignItems: "center", gap: 14 }]}
+      style={[s.card, { flexDirection: "row", alignItems: "center", gap: 14, height: 82 }]}
     >
-      <View style={[s.avatar, { width: 48, height: 48, borderRadius: 16 }]}>
+      <View style={[s.avatar, { width: 48, height: 48, borderRadius: 14 }]}>
         <Ionicons name={icon} size={23} color={colors.accent} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={s.h3}>{title}</Text>
-        <Text style={s.muted}>{text}</Text>
+        <Text numberOfLines={1} style={s.h3}>
+          {title}
+        </Text>
+        <Text numberOfLines={1} style={s.muted}>
+          {text}
+        </Text>
       </View>
       <Ionicons name="chevron-forward" size={20} color={colors.accent} />
     </PressableScale>
@@ -73,20 +89,20 @@ export default function Home() {
   const stats = data?.myLoans
     ? [
         <Stat key="p" icon="time-outline" value={data.myLoans.pendiente ?? 0} label="Pedidos pendientes" tone="warning" />,
-        <Stat key="a" icon="book-outline" value={data.myLoans.aprobado ?? 0} label="Libros en mi poder" />,
-        <Stat key="d" icon="checkmark-done-outline" value={data.myLoans.devuelto ?? 0} label="Devueltos" tone="teal" />,
+        <Stat key="a" icon="book-outline" value={data.myLoans.aprobado ?? 0} label="Libros en mi poder" tone="info" />,
+        <Stat key="d" icon="checkmark-done-outline" value={data.myLoans.devuelto ?? 0} label="Devueltos" tone="success" />,
         <Stat key="r" icon="close-circle-outline" value={data.myLoans.rechazado ?? 0} label="Rechazados" tone="error" />,
       ]
     : data
       ? [
           <Stat key="t" icon="library-outline" value={data.books?.titles ?? 0} label="Títulos en el catálogo" />,
-          <Stat key="e" icon="layers-outline" value={data.books?.available ?? 0} label={`Ejemplares disponibles de ${data.books?.copies ?? 0}`} tone="teal" />,
+          <Stat key="e" icon="layers-outline" value={data.books?.available ?? 0} label={`Disponibles de ${data.books?.copies ?? 0} ejemplares`} tone="success" />,
           <Stat key="p" icon="time-outline" value={data.loans?.pendiente ?? 0} label="Pedidos por revisar" tone="warning" />,
           <Stat key="v" icon="alert-circle-outline" value={data.overdue ?? 0} label="Devoluciones vencidas" tone="error" />,
           ...(data.users
             ? [
                 <Stat key="u" icon="people-outline" value={Object.values(data.users).reduce((a, b) => a + (b ?? 0), 0)} label="Usuarios registrados" />,
-                <Stat key="al" icon="school-outline" value={data.users.alumno ?? 0} label="Alumnos" tone="teal" />,
+                <Stat key="al" icon="school-outline" value={data.users.alumno ?? 0} label="Alumnos" tone="info" />,
               ]
             : []),
         ]
@@ -98,11 +114,13 @@ export default function Home() {
       <FadeIn>
         <Hero style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 24 }}>
           <View style={{ borderRadius: 33, borderWidth: 3, borderColor: "rgba(255,255,255,0.6)" }}>
-            <Avatar name={user.name} url={user.avatarUrl} size={60} />
+            <Avatar name={user.name} url={user.avatarUrl} size={60} onHero />
           </View>
           <View style={{ flex: 1, gap: 6 }}>
-            <Text style={s.heroTitle}>¡Hola, {firstName}!</Text>
-            <Text style={s.heroText}>Ingresaste como {ROLE_LABELS[user.role].toLowerCase()}.</Text>
+            <Text style={s.heroText}>{greeting()},</Text>
+            <Text numberOfLines={1} style={s.heroTitle}>
+              {firstName}
+            </Text>
             <RoleBadge role={user.role} onHero />
           </View>
         </Hero>
@@ -113,7 +131,7 @@ export default function Home() {
       {loading ? (
         <Grid min={2}>
           {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} height={132} />
+            <Skeleton key={i} height={156} />
           ))}
         </Grid>
       ) : error && !data ? (

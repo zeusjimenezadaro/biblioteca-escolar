@@ -1,5 +1,5 @@
 // Stock de un libro: barra que se llena según los ejemplares disponibles y texto con la cantidad.
-// Verde/turquesa si hay varios, naranja si queda uno solo y rojo con «¡Agotado!» si no queda ninguno.
+// Verde si hay varios, naranja si queda uno solo y rojo con «¡Agotado!» si no queda ninguno.
 import { useEffect, useState } from "react";
 import { Animated, Easing, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -14,7 +14,7 @@ export function stockState(available: number) {
 export default function StockBar({ available, total, big }: Props) {
   const { s, colors } = useTheme();
   const state = stockState(available);
-  const color = state === "agotado" ? colors.error : state === "ultimo" ? colors.warning : colors.teal;
+  const color = state === "agotado" ? colors.error : state === "ultimo" ? colors.warning : colors.success;
   const fraction = total > 0 ? Math.max(0, Math.min(1, available / total)) : 0;
   const [fill] = useState(() => new Animated.Value(fraction));
 

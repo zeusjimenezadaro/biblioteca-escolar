@@ -104,7 +104,7 @@ export default function Catalog() {
           // Primera carga: tarjetas «fantasma» con la forma de las reales.
           <Grid>
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} height={128} />
+              <Skeleton key={i} height={150} />
             ))}
           </Grid>
         ) : books.error && !books.data ? (
@@ -140,7 +140,7 @@ export default function Catalog() {
           pressedScale={0.88}
           style={[s.fab, { bottom: 20, right: 20 + insets.right }]}
         >
-          <LinearGradient colors={colors.sunset} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
+          <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
           <Ionicons name="add" size={32} color="#ffffff" />
         </PressableScale>
       ) : null}

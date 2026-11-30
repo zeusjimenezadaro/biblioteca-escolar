@@ -1,4 +1,5 @@
 // Raíz de la app: proveedores globales (tema, sesión, avisos) y protección de rutas.
+import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
@@ -9,8 +10,13 @@ import { Loading } from "../components/StateViews";
 
 // Decide qué grupo de pantallas se puede usar según haya sesión o no.
 function RootNavigator() {
-  const { status } = useAuth();
-  const { colors } = useTheme();
+  const { status, user } = useAuth();
+  const { colors, setTint } = useTheme();
+
+  // Color dinámico: la app toma el color del rol de quien ingresó (sin sesión, el de la app).
+  useEffect(() => {
+    setTint(user?.role ?? "app");
+  }, [user?.role, setTint]);
 
   // Mientras se recupera la sesión guardada, se muestra una pantalla de carga.
   if (status === "loading") {

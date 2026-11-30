@@ -1,4 +1,4 @@
-// Encabezado de las pantallas de login y registro: logo, nombre y frase sobre el degradado del atardecer.
+// Encabezado de las pantallas de login y registro: logo, nombre y frase sobre el degradado del color de la app.
 import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../theme/ThemeProvider";

@@ -20,10 +20,13 @@ export default function ThemeToggle() {
     // Pequeño «salto» del botón.
     pop.setValue(0.75);
     Animated.spring(pop, { toValue: 1, speed: 14, bounciness: 14, useNativeDriver: true }).start();
-    // El ícono empieza a girar enseguida, sin esperar a que cambien los colores.
-    Animated.spring(progress, { toValue: isDark ? 0 : 1, speed: 10, bounciness: 9, useNativeDriver: true }).start();
-    // El círculo del tema nuevo crece desde el centro del botón.
-    ref.current?.measureInWindow((x, y, w, h) => toggle({ x: x + w / 2, y: y + h / 2 }));
+    // El círculo del tema nuevo crece desde el centro del botón. Si el cambio se aceptó
+    // (no había otro en curso), el ícono empieza a girar enseguida, sin esperar a los colores.
+    ref.current?.measureInWindow((x, y, w, h) => {
+      if (toggle({ x: x + w / 2, y: y + h / 2 })) {
+        Animated.spring(progress, { toValue: isDark ? 0 : 1, speed: 10, bounciness: 9, useNativeDriver: true }).start();
+      }
+    });
   }
 
   // En modo oscuro se ve el sol (para pasar a claro) y en modo claro, la luna.
@@ -63,7 +66,7 @@ export default function ThemeToggle() {
         }}
       >
         <Animated.View style={[{ position: "absolute" }, sun]}>
-          <Ionicons name="sunny" size={22} color="#ffe27a" />
+          <Ionicons name="sunny" size={22} color="#ffd75e" />
         </Animated.View>
         <Animated.View style={[{ position: "absolute" }, moon]}>
           <Ionicons name="moon" size={20} color="#ffffff" />

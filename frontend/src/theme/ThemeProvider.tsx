@@ -1,12 +1,13 @@
 // Tema claro/oscuro: sigue el del celular hasta que el usuario elige uno, y recuerda la elección.
 // El cambio es animado: un círculo con el color del tema nuevo crece desde el botón que se tocó,
 // cubre la pantalla y se desvanece cuando la app ya se dibujó con los colores nuevos.
+// El color principal es dinámico: lo fija el rol de quien ingresó (ver colors.ts).
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Animated, Easing, useColorScheme, useWindowDimensions, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { dark, light } from "./colors";
-import type { Colors } from "./colors";
+import { palette } from "./colors";
+import type { Colors, TintName } from "./colors";
 import { makeStyles } from "./styles";
 import type { Styles } from "./styles";
 
@@ -17,7 +18,10 @@ type Theme = {
   isDark: boolean;
   colors: Colors;
   s: Styles;
-  toggle: (origin?: Point) => void; // origin: desde dónde crece el círculo (por defecto, el centro).
+  // origin: desde dónde crece el círculo (por defecto, el centro).
+  // Devuelve false si ya había un cambio en curso (se ignora el toque).
+  toggle: (origin?: Point) => boolean;
+  setTint: (tint: TintName) => void; // Cambia el color principal (según el rol).
 };
 const ThemeContext = createContext<Theme | null>(null);
 
@@ -25,6 +29,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const { width, height } = useWindowDimensions();
   const [choice, setChoice] = useState<"light" | "dark" | null>(null);
+  const [tint, setTint] = useState<TintName>("app");
   const [wipe, setWipe] = useState<(Point & { color: string }) | null>(null); // Círculo de transición.
   const [scale] = useState(() => new Animated.Value(0));
   const [fade] = useState(() => new Animated.Value(1));
@@ -40,19 +45,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const isDark = (choice ?? system) === "dark";
   const isDarkRef = useRef(isDark);
+  const tintRef = useRef(tint);
   // Guarda los valores actuales para usarlos dentro de toggle sin recrearlo.
   useLayoutEffect(() => {
     isDarkRef.current = isDark;
+    tintRef.current = tint;
     size.current = { width, height };
   });
 
   const toggle = useCallback(
     (origin?: Point) => {
-      if (busy.current) return;
+      if (busy.current) return false;
       busy.current = true;
       const next = isDarkRef.current ? "light" : "dark";
       const { width: w, height: h } = size.current;
-      setWipe({ x: origin?.x ?? w / 2, y: origin?.y ?? h / 2, color: (next === "dark" ? dark : light).bg });
+      setWipe({ x: origin?.x ?? w / 2, y: origin?.y ?? h / 2, color: palette(next === "dark", tintRef.current).bg });
       scale.setValue(0);
       fade.setValue(1);
       // 1. El círculo crece hasta cubrir toda la pantalla.
@@ -61,6 +68,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         setChoice(next);
         AsyncStorage.setItem(KEY, next).catch(() => {});
       });
+      return true;
     },
     [scale, fade],
   );
@@ -78,11 +86,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo debe correr cuando cambia el tema.
   }, [isDark]);
 
-  // Los estilos se recalculan solo cuando cambia el tema.
+  // Los estilos se recalculan solo cuando cambia el tema o el rol.
   const value = useMemo<Theme>(() => {
-    const colors = isDark ? dark : light;
-    return { isDark, colors, s: makeStyles(colors), toggle };
-  }, [isDark, toggle]);
+    const colors = palette(isDark, tint);
+    return { isDark, colors, s: makeStyles(colors), toggle, setTint };
+  }, [isDark, tint, toggle]);
 
   // Radio necesario para que el círculo cubra hasta la esquina más lejana.
   const radius = wipe ? Math.hypot(Math.max(wipe.x, width - wipe.x), Math.max(wipe.y, height - wipe.y)) + 4 : 0;

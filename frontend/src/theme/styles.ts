@@ -27,19 +27,19 @@ export function makeStyles(c: Colors) {
     // Tarjetas
     card: {
       backgroundColor: c.card,
-      borderRadius: 22,
+      borderRadius: 18,
       padding: 16,
       gap: 10,
       borderWidth: 1,
       borderColor: c.line,
-      // Sombra suave del color de acento (el «brillo neón»).
-      elevation: 3,
-      shadowColor: c.glow,
-      shadowOpacity: 0.12,
-      shadowRadius: 14,
-      shadowOffset: { width: 0, height: 6 },
+      // Sombra suave y neutra.
+      elevation: 2,
+      shadowColor: c.shadow,
+      shadowOpacity: 0.08,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 4 },
     },
-    hero: { borderRadius: 26, padding: 20, gap: 8, overflow: "hidden" },
+    hero: { borderRadius: 22, padding: 20, gap: 8, overflow: "hidden" },
     heroTitle: { fontSize: 26, lineHeight: 32, fontWeight: "900", color: "#ffffff", letterSpacing: -0.5 },
     heroText: { fontSize: 14, lineHeight: 20, color: "rgba(255,255,255,0.88)" },
     sectionTitle: { fontSize: 13, fontWeight: "900", letterSpacing: 1.6, color: c.muted, textTransform: "uppercase" },
@@ -109,8 +109,9 @@ export function makeStyles(c: Colors) {
     avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: c.accentSoft, alignItems: "center", justifyContent: "center" },
     avatarText: { fontSize: 20, fontWeight: "800", color: c.accent },
 
-    // Estadísticas de la pantalla de inicio
-    statValue: { fontSize: 30, fontWeight: "900", color: c.ink, fontVariant: ["tabular-nums"] },
+    // Estadísticas de la pantalla de inicio (alto fijo: todas las tarjetas miden lo mismo)
+    stat: { height: 156, justifyContent: "space-between", gap: 0 },
+    statValue: { fontSize: 32, lineHeight: 38, fontWeight: "900", color: c.ink, fontVariant: ["tabular-nums"] },
     statLabel: { fontSize: 13, lineHeight: 18, color: c.muted },
 
     // Fila de dato (etiqueta y valor)
@@ -128,9 +129,9 @@ export function makeStyles(c: Colors) {
       overflow: "hidden",
       alignItems: "center",
       justifyContent: "center",
-      elevation: 8,
-      shadowColor: c.glow,
-      shadowOpacity: 0.5,
+      elevation: 6,
+      shadowColor: c.shadow,
+      shadowOpacity: 0.3,
       shadowRadius: 12,
       shadowOffset: { width: 0, height: 4 },
     },
@@ -140,7 +141,7 @@ export function makeStyles(c: Colors) {
     dividerLine: { flex: 1, height: 1, backgroundColor: c.line },
 
     // Ventana de confirmación
-    overlay: { flex: 1, backgroundColor: "rgba(10,4,20,0.6)", alignItems: "center", justifyContent: "center", padding: 24 },
+    overlay: { flex: 1, backgroundColor: "rgba(8,12,24,0.6)", alignItems: "center", justifyContent: "center", padding: 24 },
     dialog: { width: "100%", maxWidth: 420, backgroundColor: c.card, borderRadius: 26, padding: 22, gap: 12, borderWidth: 1, borderColor: c.line },
 
     // Aviso emergente (toast)

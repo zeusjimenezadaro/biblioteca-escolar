@@ -6,12 +6,12 @@ import { ROLE_ICONS, ROLE_LABELS, STATUS_LABELS } from "../utils/roles";
 import type { Colors } from "../theme/colors";
 import type { LoanStatus, Role } from "../types";
 
-// Pendiente = naranja, prestado = rosa, devuelto = turquesa, rechazado = rojo.
+// Pendiente = naranja, prestado = celeste, devuelto = verde, rechazado = rojo.
 export function statusColor(status: LoanStatus, colors: Colors) {
   return {
     pendiente: { bg: colors.warningSoft, fg: colors.warning, icon: "time" as const },
-    aprobado: { bg: colors.accentSoft, fg: colors.accent, icon: "book" as const },
-    devuelto: { bg: colors.tealSoft, fg: colors.teal, icon: "checkmark-done" as const },
+    aprobado: { bg: colors.infoSoft, fg: colors.info, icon: "book" as const },
+    devuelto: { bg: colors.successSoft, fg: colors.success, icon: "checkmark-done" as const },
     rechazado: { bg: colors.errorSoft, fg: colors.error, icon: "close" as const },
   }[status];
 }

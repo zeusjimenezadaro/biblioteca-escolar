@@ -23,8 +23,8 @@ export function Cover({ book, width, height }: { book: Book; width: number; heig
         <Ionicons name="book" size={width * 0.22} color="rgba(255,255,255,0.85)" />
       </LinearGradient>
       {soldOut ? (
-        <View style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(10,4,20,0.55)", alignItems: "center", justifyContent: "center" }}>
-          <View style={{ backgroundColor: "#ff3b5c", paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, transform: [{ rotate: "-12deg" }] }}>
+        <View style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: "rgba(8,12,24,0.55)", alignItems: "center", justifyContent: "center" }}>
+          <View style={{ backgroundColor: "#d32f2f", paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6, transform: [{ rotate: "-12deg" }] }}>
             <Text style={{ color: "#ffffff", fontSize: Math.max(9, width * 0.15), fontWeight: "900", letterSpacing: 0.5 }}>AGOTADO</Text>
           </View>
         </View>
@@ -41,10 +41,11 @@ export default function BookCard({ book, onPress }: { book: Book; onPress: () =>
       accessibilityRole="button"
       accessibilityLabel={`${book.title}, de ${book.author}. ${available ? `${book.availableCopies} disponibles` : "Agotado"}`}
       onPress={onPress}
-      style={[s.card, { flexDirection: "row", gap: 14, minHeight: 128 }]}
+      // Alto fijo: todas las tarjetas del catálogo miden lo mismo, tenga el título uno o dos renglones.
+      style={[s.card, { flexDirection: "row", alignItems: "center", gap: 14, height: 150 }]}
     >
-      <Cover book={book} width={64} height={94} />
-      <View style={{ flex: 1, gap: 3 }}>
+      <Cover book={book} width={72} height={106} />
+      <View style={{ flex: 1, alignSelf: "stretch", gap: 3 }}>
         <Text numberOfLines={2} style={s.h3}>
           {book.title}
         </Text>

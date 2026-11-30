@@ -79,7 +79,7 @@ export default function Profile() {
       <FadeIn>
         <Hero style={{ alignItems: "center", paddingVertical: 26 }}>
           <View style={{ borderRadius: 46, borderWidth: 3, borderColor: "rgba(255,255,255,0.65)" }}>
-            <Avatar name={user.name} url={user.avatarUrl} size={84} />
+            <Avatar name={user.name} url={user.avatarUrl} size={84} onHero />
           </View>
           <Text style={[s.heroTitle, { textAlign: "center", fontSize: 22, lineHeight: 28 }]}>{user.name}</Text>
           <Text style={s.heroText}>{user.email}</Text>
@@ -88,52 +88,61 @@ export default function Profile() {
       </FadeIn>
 
       <FadeIn index={1}>
-      <View style={s.card}>
-        <Text style={s.h3}>Tu cuenta</Text>
-        <InfoRow label="Miembro desde" value={formatDate(user.createdAt)} />
-        <InfoRow label="Contraseña" value={user.hasPassword ? "Configurada" : "Sin contraseña (red social)"} />
-        <InfoRow label="Redes vinculadas" value={providers.length ? providers.map((p) => PROVIDER_NAMES[p]).join(", ") : "Ninguna"} />
-      </View>
+        <View style={s.card}>
+          <Text style={s.h3}>Tu cuenta</Text>
+          <InfoRow label="Miembro desde" value={formatDate(user.createdAt)} />
+          <InfoRow label="Contraseña" value={user.hasPassword ? "Configurada" : "Sin contraseña (red social)"} />
+          <InfoRow label="Redes vinculadas" value={providers.length ? providers.map((p) => PROVIDER_NAMES[p]).join(", ") : "Ninguna"} />
+        </View>
       </FadeIn>
 
       {/* Editar datos */}
-      <View style={[s.card, { gap: 14 }]}>
-        <Text style={s.h3}>Editar perfil</Text>
-        <TextField label="Nombre" value={name} onChangeText={setName} error={errors.name} autoComplete="name" />
-        {user.hasPassword ? (
+      <FadeIn index={2}>
+        <View style={[s.card, { gap: 14 }]}>
+          <Text style={s.h3}>Editar perfil</Text>
+          <TextField label="Nombre" value={name} onChangeText={setName} error={errors.name} autoComplete="name" />
+          {user.hasPassword ? (
+            <TextField
+              label="Contraseña actual"
+              value={currentPassword}
+              onChangeText={setCurrentPassword}
+              error={errors.currentPassword}
+              password
+              autoCapitalize="none"
+              placeholder="Solo si vas a cambiarla"
+            />
+          ) : null}
           <TextField
-            label="Contraseña actual"
-            value={currentPassword}
-            onChangeText={setCurrentPassword}
-            error={errors.currentPassword}
+            label={user.hasPassword ? "Nueva contraseña" : "Crear contraseña"}
+            value={newPassword}
+            onChangeText={setNewPassword}
+            error={errors.newPassword}
             password
             autoCapitalize="none"
-            placeholder="Solo si vas a cambiarla"
+            placeholder="Opcional · mínimo 8, letras y números"
           />
-        ) : null}
-        <TextField
-          label={user.hasPassword ? "Nueva contraseña" : "Crear contraseña"}
-          value={newPassword}
-          onChangeText={setNewPassword}
-          error={errors.newPassword}
-          password
-          autoCapitalize="none"
-          placeholder="Opcional · mínimo 8, letras y números"
-        />
-        {message ? <Message type="error" text={message} /> : null}
-        <Button label="Guardar cambios" icon="save-outline" onPress={save} loading={saving} />
-      </View>
+          {message ? <Message type="error" text={message} /> : null}
+          <Button label="Guardar cambios" icon="save-outline" onPress={save} loading={saving} />
+        </View>
+      </FadeIn>
 
       {/* Preferencias */}
       <View style={[s.card, s.row, { justifyContent: "space-between" }]}>
-        <View style={s.row}>
-          <Ionicons name={isDark ? "moon" : "sunny"} size={20} color={colors.accent} />
-          <Text style={s.label}>Modo oscuro</Text>
+        <View style={[s.row, s.flex]}>
+          <View style={[s.avatar, { width: 40, height: 40, borderRadius: 12 }]}>
+            <Ionicons name={isDark ? "moon" : "sunny"} size={20} color={colors.accent} />
+          </View>
+          <View style={s.flex}>
+            <Text style={s.label}>Modo oscuro</Text>
+            <Text style={s.small}>El color principal cambia según tu rol.</Text>
+          </View>
         </View>
         <Switch
           accessibilityLabel="Modo oscuro"
           value={isDark}
-          onValueChange={() => toggle()} // Sin punto de origen: el círculo crece desde el centro.
+          onValueChange={() => {
+            toggle(); // Sin punto de origen: el círculo crece desde el centro.
+          }}
           trackColor={{ true: colors.accent, false: colors.line }}
           thumbColor="#ffffff"
         />

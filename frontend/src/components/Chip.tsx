@@ -24,7 +24,7 @@ export default function Chip({ label, active, onPress }: Props) {
       style={[s.chip, active && s.chipActive]}
     >
       <Animated.View style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, opacity: on }}>
-        <LinearGradient colors={colors.sunset} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
+        <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ flex: 1 }} />
       </Animated.View>
       <Text style={[s.chipText, active && s.chipTextActive]}>{label}</Text>
     </PressableScale>
