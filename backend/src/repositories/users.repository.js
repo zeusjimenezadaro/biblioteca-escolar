@@ -2,7 +2,8 @@
 import { pool } from "../config/database.js";
 
 // Columnas públicas: nunca se devuelve el hash de la contraseña.
-const PUBLIC = "id, name, email, role, active, avatar_url AS avatarUrl, created_at AS createdAt, (password_hash IS NOT NULL) AS hasPassword";
+const PUBLIC =
+  "id, name, email, role, active, avatar_url AS avatarUrl, created_at AS createdAt, (password_hash IS NOT NULL) AS hasPassword";
 
 // Convierte los 0/1 de MySQL en booleanos para el JSON.
 const toUser = (row) => (row ? { ...row, active: Boolean(row.active), hasPassword: Boolean(row.hasPassword) } : null);
@@ -14,7 +15,9 @@ export async function findById(id) {
 
 // Incluye el hash: solo para verificar la contraseña en el login.
 export async function findByEmailWithPassword(email) {
-  const [rows] = await pool.execute("SELECT id, name, email, role, active, password_hash FROM users WHERE email = ?", [email]);
+  const [rows] = await pool.execute("SELECT id, name, email, role, active, password_hash FROM users WHERE email = ?", [
+    email,
+  ]);
   return rows[0] ? { ...rows[0], active: Boolean(rows[0].active) } : null;
 }
 
@@ -32,7 +35,8 @@ export async function create({ name, email, passwordHash = null, role = "alumno"
 }
 
 export async function updateProfile(id, { name, passwordHash }) {
-  if (passwordHash) await pool.execute("UPDATE users SET name = ?, password_hash = ? WHERE id = ?", [name, passwordHash, id]);
+  if (passwordHash)
+    await pool.execute("UPDATE users SET name = ?, password_hash = ? WHERE id = ?", [name, passwordHash, id]);
   else await pool.execute("UPDATE users SET name = ? WHERE id = ?", [name, id]);
   return findById(id);
 }
@@ -74,10 +78,11 @@ export async function findByEmail(email) {
 }
 
 export async function linkSocial(userId, provider, providerUserId) {
-  await pool.execute(
-    "INSERT IGNORE INTO social_accounts (user_id, provider, provider_user_id) VALUES (?, ?, ?)",
-    [userId, provider, providerUserId],
-  );
+  await pool.execute("INSERT IGNORE INTO social_accounts (user_id, provider, provider_user_id) VALUES (?, ?, ?)", [
+    userId,
+    provider,
+    providerUserId,
+  ]);
 }
 
 export async function listSocialProviders(userId) {

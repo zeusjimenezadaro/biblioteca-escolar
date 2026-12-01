@@ -28,6 +28,17 @@ export const validateRegisterForm = (f: { name: string; email: string; password:
     confirm: f.confirm === f.password ? undefined : "Las contraseñas no coinciden.",
   });
 
+// Perfil: la contraseña nueva es opcional; si la cuenta ya tiene una, para cambiarla se pide la actual.
+export const validateProfileForm = (
+  f: { name: string; currentPassword: string; newPassword: string },
+  hasPassword: boolean,
+) =>
+  clean({
+    name: f.name.trim().length >= 2 ? undefined : "Ingresá tu nombre (mínimo 2 letras).",
+    newPassword: f.newPassword ? validatePassword(f.newPassword) : undefined,
+    currentPassword: f.newPassword && hasPassword && !f.currentPassword ? "Ingresá tu contraseña actual." : undefined,
+  });
+
 export function validateBookForm(b: BookInput) {
   const year = b.year.trim();
   const copies = b.totalCopies.trim();
@@ -36,12 +47,17 @@ export function validateBookForm(b: BookInput) {
     title: b.title.trim() ? undefined : "Ingresá el título.",
     author: b.author.trim() ? undefined : "Ingresá el autor.",
     category: b.category.trim() ? undefined : "Ingresá la categoría.",
-    isbn: !b.isbn.trim() || /^[0-9-]{10,17}[0-9X]?$/i.test(b.isbn.trim()) ? undefined : "El ISBN solo admite números y guiones.",
+    isbn:
+      !b.isbn.trim() || /^[0-9-]{10,17}[0-9X]?$/i.test(b.isbn.trim())
+        ? undefined
+        : "El ISBN solo admite números y guiones.",
     year:
       !year || (/^\d{4}$/.test(year) && Number(year) >= 1000 && Number(year) <= maxYear)
         ? undefined
         : `El año debe ser un número entre 1000 y ${maxYear}.`,
     totalCopies:
-      /^\d+$/.test(copies) && Number(copies) >= 1 && Number(copies) <= 999 ? undefined : "Ingresá un número de ejemplares entre 1 y 999.",
+      /^\d+$/.test(copies) && Number(copies) >= 1 && Number(copies) <= 999
+        ? undefined
+        : "Ingresá un número de ejemplares entre 1 y 999.",
   });
 }

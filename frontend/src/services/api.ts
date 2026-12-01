@@ -62,7 +62,10 @@ async function refreshSession(): Promise<Session | null> {
   if (!current) return null;
   refreshing ??= (async () => {
     try {
-      const { response, data } = await send("/auth/refresh", { method: "POST", body: { refreshToken: current.refreshToken } });
+      const { response, data } = await send("/auth/refresh", {
+        method: "POST",
+        body: { refreshToken: current.refreshToken },
+      });
       if (!response.ok || !data?.ok) return null;
       const session: Session = { user: data.user, accessToken: data.accessToken, refreshToken: data.refreshToken };
       handlers.onRefreshed(session);

@@ -5,7 +5,10 @@ import type { Book, Page } from "../types";
 
 // Reemplaza un libro en el catálogo y en su detalle con los datos nuevos que devolvió la API.
 export function publishBook(book: Book) {
-  updateCache<Page<Book>>("catalog", (page) => ({ ...page, items: page.items.map((b) => (b.id === book.id ? book : b)) }));
+  updateCache<Page<Book>>("catalog", (page) => ({
+    ...page,
+    items: page.items.map((b) => (b.id === book.id ? book : b)),
+  }));
   updateCache<Book>("book", (b) => (b.id === book.id ? book : b));
 }
 

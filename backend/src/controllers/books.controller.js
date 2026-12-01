@@ -2,7 +2,8 @@
 import * as books from "../repositories/books.repository.js";
 import * as loans from "../repositories/loans.repository.js";
 import { transaction } from "../config/database.js";
-import { parseId, validateBook, validateBookQuery } from "../validation/validators.js";
+import { validateBook, validateBookQuery } from "../validation/books.validator.js";
+import { parseId } from "../validation/rules.js";
 import { badRequest, conflict, notFound } from "../utils/http-error.js";
 
 // GET /api/books?q=&category=&page=&limit=

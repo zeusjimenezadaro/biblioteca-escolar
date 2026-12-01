@@ -62,7 +62,9 @@ export async function create(userId, bookId, connection = pool) {
 
 // Bloquea la fila del préstamo hasta terminar la transacción (evita aprobar dos veces a la vez).
 export async function lock(id, connection) {
-  const [rows] = await connection.execute("SELECT id, status, book_id AS bookId FROM loans WHERE id = ? FOR UPDATE", [id]);
+  const [rows] = await connection.execute("SELECT id, status, book_id AS bookId FROM loans WHERE id = ? FOR UPDATE", [
+    id,
+  ]);
   return rows[0] ?? null;
 }
 
@@ -74,7 +76,10 @@ export async function setStatus(id, status, deciderId, connection) {
       [deciderId, id],
     );
   } else if (status === "rechazado") {
-    await connection.execute("UPDATE loans SET status = 'rechazado', decided_at = UTC_TIMESTAMP(), decided_by = ? WHERE id = ?", [deciderId, id]);
+    await connection.execute(
+      "UPDATE loans SET status = 'rechazado', decided_at = UTC_TIMESTAMP(), decided_by = ? WHERE id = ?",
+      [deciderId, id],
+    );
   } else {
     await connection.execute("UPDATE loans SET status = 'devuelto', returned_at = UTC_TIMESTAMP() WHERE id = ?", [id]);
   }
@@ -96,6 +101,8 @@ export async function countByStatus(userId) {
 
 // Préstamos aprobados cuya fecha límite ya pasó.
 export async function countOverdue() {
-  const [[row]] = await pool.execute("SELECT COUNT(*) AS total FROM loans WHERE status = 'aprobado' AND due_date < UTC_DATE()");
+  const [[row]] = await pool.execute(
+    "SELECT COUNT(*) AS total FROM loans WHERE status = 'aprobado' AND due_date < UTC_DATE()",
+  );
   return row.total;
 }

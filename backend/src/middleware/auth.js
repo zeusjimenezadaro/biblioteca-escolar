@@ -25,6 +25,9 @@ export async function authenticate(req, _res, next) {
   next();
 }
 
+// Personal de la biblioteca: puede gestionar libros y préstamos.
+export const STAFF = ["admin", "bibliotecario"];
+
 // Permite el paso solo a los roles indicados. Ej.: authorize("admin", "bibliotecario").
 export function authorize(...roles) {
   return (req, _res, next) => {

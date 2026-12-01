@@ -17,7 +17,10 @@ export async function consumeRefresh(jti, userId) {
 
 // Cierra todas las sesiones de un usuario (por ejemplo, si se reutiliza un token robado).
 export async function revokeAllForUser(userId) {
-  await pool.execute("UPDATE refresh_tokens SET revoked_at = UTC_TIMESTAMP() WHERE user_id = ? AND revoked_at IS NULL", [userId]);
+  await pool.execute(
+    "UPDATE refresh_tokens SET revoked_at = UTC_TIMESTAMP() WHERE user_id = ? AND revoked_at IS NULL",
+    [userId],
+  );
 }
 
 // Código de un solo uso del login social: vale 2 minutos.

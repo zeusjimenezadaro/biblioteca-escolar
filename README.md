@@ -66,20 +66,28 @@ La app muestra pantallas y botones distintos según el rol, y la API protege cad
 ├── backend/                 API REST (ver backend/README.md)
 │   ├── api/                 Entrada para Vercel
 │   ├── database/schema.sql  Tablas de MySQL
-│   ├── scripts/setup.js     Instalador de la base y datos de prueba
+│   ├── scripts/             Instalador de la base (setup.js) y datos de prueba (data/)
 │   ├── src/                 config · routes · middleware · controllers · repositories · security · oauth · validation
 │   └── test/                Pruebas automáticas
 ├── frontend/                App React Native
 │   └── src/
 │       ├── app/             Pantallas (Expo Router): (auth) login/registro · (app) pestañas y detalle
-│       ├── components/      Componentes reutilizables (botones, campos, tarjetas, grilla…)
+│       ├── components/      Componentes, agrupados por tema:
+│       │   ├── ui/          Piezas genéricas: botones, campos, chips, grilla, pantalla, animaciones…
+│       │   ├── layout/      Barra superior, botón de tema e íconos de pestañas
+│       │   ├── auth/        Encabezado, redes sociales y enlace login/registro
+│       │   ├── books/       Tarjeta, portada, cabecera, ficha y stock de un libro
+│       │   ├── loans/       Tarjeta de préstamo
+│       │   ├── users/       Tarjeta de usuario (administrador)
+│       │   ├── home/        Tarjetas del resumen y accesos rápidos
+│       │   └── profile/     Partes del perfil (portada, cuenta, edición, tema)
 │       ├── context/         AuthContext (sesión global) y ToastContext (avisos)
 │       ├── services/        Cliente HTTP con renovación de token y funciones de la API
 │       ├── storage/         Persistencia segura de la sesión
-│       ├── hooks/           useLoader (carga de datos) y useResponsive (tamaño de pantalla)
-│       ├── theme/           Colores y estilos (claro y oscuro)
+│       ├── hooks/           useLoader (datos), useForm (formularios), useDebounce (búsqueda), useResponsive
+│       ├── theme/           Colores (según modo y rol) y estilos compartidos
 │       ├── types/           Tipos de TypeScript
-│       └── utils/           Validaciones y permisos por rol
+│       └── utils/           Validaciones, permisos por rol y funciones de ayuda
 ├── docs/                    Manual de usuario y guía de instalación
 ├── apk/                     APK para Android
 └── video/                   Video de demostración (una parte por rol)

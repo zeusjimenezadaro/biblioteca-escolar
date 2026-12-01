@@ -322,20 +322,22 @@ Errores: `400` no puede eliminarse a sí mismo · `403` · `404`.
 backend/
 ├── api/index.js              Entrada para Vercel (exporta la app)
 ├── database/schema.sql       Tablas de la base de datos
-├── scripts/setup.js          Instalador: crea las tablas y carga los datos de prueba
+├── scripts/
+│   ├── setup.js              Instalador: crea las tablas y carga los datos de prueba
+│   └── data/                 Usuarios y libros de demostración
 ├── src/
 │   ├── app.js                Configuración de Express (middlewares y rutas)
 │   ├── server.js             Arranque en local (npm start)
 │   ├── pages.js              Páginas HTML públicas
 │   ├── config/               Variables de entorno y conexión a MySQL
-│   ├── routes/index.js       Todas las rutas y qué rol puede usar cada una
-│   ├── middleware/           Autenticación, autorización por rol y manejo de errores
+│   ├── routes/               Un archivo por recurso (auth, books, loans, users) y qué rol usa cada ruta
+│   ├── middleware/           Autenticación, autorización por rol, límite de intentos y errores
 │   ├── controllers/          Lógica de cada endpoint
 │   ├── repositories/         Consultas SQL (parametrizadas)
 │   ├── services/             Creación de la sesión (par de tokens)
 │   ├── security/             Contraseñas (scrypt) y tokens (JWT)
 │   ├── oauth/providers.js    Datos de Google, GitHub y Discord
-│   ├── validation/           Validación de cada dato recibido
+│   ├── validation/           Reglas básicas (rules.js) y un validador por recurso
 │   └── utils/                Errores HTTP
 └── test/api.test.js          Pruebas automáticas
 ```

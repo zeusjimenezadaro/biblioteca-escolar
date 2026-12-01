@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { ToastProvider } from "../context/ToastContext";
 import { ThemeProvider, useTheme } from "../theme/ThemeProvider";
-import { Loading } from "../components/StateViews";
+import { Loading } from "../components/ui/StateViews";
 
 // Decide qué grupo de pantallas se puede usar según haya sesión o no.
 function RootNavigator() {

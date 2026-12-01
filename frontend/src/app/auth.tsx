@@ -5,9 +5,9 @@ import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../theme/ThemeProvider";
-import Button from "../components/Button";
-import Message from "../components/Message";
-import { Loading } from "../components/StateViews";
+import Button from "../components/ui/Button";
+import Message from "../components/ui/Message";
+import { Loading } from "../components/ui/StateViews";
 
 export default function AuthReturn() {
   const { s } = useTheme();

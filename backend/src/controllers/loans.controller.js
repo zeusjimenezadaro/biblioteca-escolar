@@ -5,7 +5,8 @@
 import * as books from "../repositories/books.repository.js";
 import * as loans from "../repositories/loans.repository.js";
 import { transaction } from "../config/database.js";
-import { parseId, validateLoanAction, validateLoanRequest } from "../validation/validators.js";
+import { validateLoanAction, validateLoanRequest } from "../validation/loans.validator.js";
+import { parseId } from "../validation/rules.js";
 import { badRequest, conflict, forbidden, notFound } from "../utils/http-error.js";
 
 const MAX_ACTIVE = 3; // Préstamos pendientes o aprobados que puede tener un alumno a la vez.
@@ -73,7 +74,11 @@ export async function changeStatus(req, res) {
     return { loan: await loans.findById(id, connection), book: await books.findById(current.bookId, connection) };
   });
 
-  const messages = { aprobar: "Préstamo aprobado.", rechazar: "Préstamo rechazado.", devolver: "Devolución registrada." };
+  const messages = {
+    aprobar: "Préstamo aprobado.",
+    rechazar: "Préstamo rechazado.",
+    devolver: "Devolución registrada.",
+  };
   res.json({ ok: true, ...result, message: messages[action] });
 }
 

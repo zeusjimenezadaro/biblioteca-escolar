@@ -3,7 +3,8 @@ import * as users from "../repositories/users.repository.js";
 import * as tokens from "../repositories/tokens.repository.js";
 import * as books from "../repositories/books.repository.js";
 import { transaction } from "../config/database.js";
-import { parseId, validateUserUpdate } from "../validation/validators.js";
+import { validateUserUpdate } from "../validation/users.validator.js";
+import { parseId } from "../validation/rules.js";
 import { badRequest, notFound } from "../utils/http-error.js";
 
 // GET /api/users?q=

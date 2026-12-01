@@ -19,7 +19,10 @@ export async function list({ q, category, page, limit }) {
   const clause = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const offset = (page - 1) * limit;
   // LIMIT y OFFSET ya son enteros validados; se insertan directo porque execute no los acepta como ?.
-  const [rows] = await pool.execute(`SELECT ${COLUMNS} FROM books ${clause} ORDER BY title LIMIT ${limit} OFFSET ${offset}`, params);
+  const [rows] = await pool.execute(
+    `SELECT ${COLUMNS} FROM books ${clause} ORDER BY title LIMIT ${limit} OFFSET ${offset}`,
+    params,
+  );
   const [[{ total }]] = await pool.execute(`SELECT COUNT(*) AS total FROM books ${clause}`, params);
   return { items: rows, total, page, pages: Math.max(1, Math.ceil(total / limit)) };
 }

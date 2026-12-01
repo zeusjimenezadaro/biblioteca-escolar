@@ -1,7 +1,19 @@
 // Funciones para cada recurso de la API. Las pantallas usan estas funciones, nunca fetch directamente.
 import { api } from "./api";
 import { API_URL } from "../config";
-import type { Book, BookInput, Loan, LoanAction, LoanStatus, Page, Provider, Role, Session, Stats, User } from "../types";
+import type {
+  Book,
+  BookInput,
+  Loan,
+  LoanAction,
+  LoanStatus,
+  Page,
+  Provider,
+  Role,
+  Session,
+  Stats,
+  User,
+} from "../types";
 
 type SessionResponse = Session & { ok: true };
 
@@ -16,7 +28,8 @@ export const authService = {
   updateMe: (data: { name: string; currentPassword?: string; newPassword?: string }) =>
     api<{ user: User; message: string }>("/auth/me", { method: "PUT", body: data }),
   providers: () => api<{ providers: Provider[] }>("/auth/oauth/providers", { auth: false }),
-  exchangeCode: (code: string) => api<SessionResponse>("/auth/oauth/exchange", { method: "POST", body: { code }, auth: false }),
+  exchangeCode: (code: string) =>
+    api<SessionResponse>("/auth/oauth/exchange", { method: "POST", body: { code }, auth: false }),
   // Dirección que se abre en el navegador para iniciar sesión con una red social.
   oauthStartUrl: (provider: Provider, redirect: string) =>
     `${API_URL}/api/auth/oauth/${provider}/start?redirect=${encodeURIComponent(redirect)}`,
@@ -54,7 +67,8 @@ export const booksService = {
 export const loansService = {
   list: (status?: LoanStatus) => api<{ items: Loan[] }>(`/loans${status ? `?status=${status}` : ""}`),
   // Pedir reserva un ejemplar: la respuesta trae el libro con el stock nuevo.
-  request: (bookId: number) => api<{ loan: Loan; book: Book; message: string }>("/loans", { method: "POST", body: { bookId } }),
+  request: (bookId: number) =>
+    api<{ loan: Loan; book: Book; message: string }>("/loans", { method: "POST", body: { bookId } }),
   act: (id: number, action: LoanAction) =>
     api<{ loan: Loan; book: Book; message: string }>(`/loans/${id}`, { method: "PATCH", body: { action } }),
   remove: (id: number) => api<{ message: string }>(`/loans/${id}`, { method: "DELETE" }),

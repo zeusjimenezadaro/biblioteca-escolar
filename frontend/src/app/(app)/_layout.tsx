@@ -1,8 +1,8 @@
 // Pantallas con sesión: las pestañas y las pantallas de detalle que se abren encima.
 import { Stack } from "expo-router";
 import { useTheme } from "../../theme/ThemeProvider";
-import GradientHeader from "../../components/GradientHeader";
-import ThemeToggle from "../../components/ThemeToggle";
+import GradientHeader from "../../components/layout/GradientHeader";
+import ThemeToggle from "../../components/layout/ThemeToggle";
 
 export default function AppLayout() {
   const { colors } = useTheme();

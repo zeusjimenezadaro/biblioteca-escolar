@@ -63,7 +63,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       scale.setValue(0);
       fade.setValue(1);
       // 1. El círculo crece hasta cubrir toda la pantalla.
-      Animated.timing(scale, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => {
+      Animated.timing(scale, {
+        toValue: 1,
+        duration: 420,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start(() => {
         // 2. Con la pantalla tapada se cambian los colores (el paso 3 está en el efecto de abajo).
         setChoice(next);
         AsyncStorage.setItem(KEY, next).catch(() => {});
@@ -77,7 +82,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!wipe) return;
     const timer = setTimeout(() => {
-      Animated.timing(fade, { toValue: 0, duration: 320, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start(() => {
+      Animated.timing(fade, {
+        toValue: 0,
+        duration: 320,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: true,
+      }).start(() => {
         setWipe(null);
         busy.current = false;
       });

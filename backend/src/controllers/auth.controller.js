@@ -4,7 +4,7 @@ import * as tokens from "../repositories/tokens.repository.js";
 import { hashPassword, verifyPassword } from "../security/password.js";
 import { verifyRefreshToken } from "../security/tokens.js";
 import { createSession } from "../services/session.service.js";
-import { validateLogin, validateProfile, validateRegister } from "../validation/validators.js";
+import { validateLogin, validateProfile, validateRegister } from "../validation/auth.validator.js";
 import { badRequest, conflict, forbidden, unauthorized } from "../utils/http-error.js";
 
 // Hash de relleno: se verifica igual cuando el correo no existe, para no revelar qué cuentas hay.
@@ -14,7 +14,11 @@ const dummyHash = await hashPassword("relleno-sin-uso-1234");
 export async function register(req, res) {
   const data = validateRegister(req.body);
   if (await users.findByEmail(data.email)) throw conflict("Ya existe una cuenta con ese correo.");
-  const user = await users.create({ name: data.name, email: data.email, passwordHash: await hashPassword(data.password) });
+  const user = await users.create({
+    name: data.name,
+    email: data.email,
+    passwordHash: await hashPassword(data.password),
+  });
   res.status(201).json(await createSession(user));
 }
 

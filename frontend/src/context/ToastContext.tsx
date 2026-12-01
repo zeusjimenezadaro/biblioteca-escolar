@@ -46,8 +46,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             },
           ]}
         >
-          <Ionicons name={ok ? "checkmark-circle" : "alert-circle"} size={22} color={ok ? colors.success : colors.error} />
-          <Text accessibilityLiveRegion="polite" style={{ flex: 1, fontSize: 15, fontWeight: "600", color: ok ? colors.success : colors.error }}>
+          <Ionicons
+            name={ok ? "checkmark-circle" : "alert-circle"}
+            size={22}
+            color={ok ? colors.success : colors.error}
+          />
+          <Text
+            accessibilityLiveRegion="polite"
+            style={{ flex: 1, fontSize: 15, fontWeight: "600", color: ok ? colors.success : colors.error }}
+          >
             {toast.text}
           </Text>
         </Animated.View>

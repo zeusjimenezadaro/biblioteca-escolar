@@ -8,6 +8,7 @@
 //   updateCache() y las pantallas abiertas se actualizan solas, sin volver a pedir todo.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
+import { errorMessage } from "../utils/errors";
 
 const cache = new Map<string, unknown>(); // Datos guardados: «clave:filtros» → datos.
 const listeners = new Set<() => void>(); // Pantallas abiertas que quieren enterarse de los cambios.
@@ -80,7 +81,7 @@ export function useLoader<T>(load: () => Promise<T>, deps: unknown[] = [], optio
         setError("");
       } catch (e) {
         if (id !== request.current) return;
-        setError(e instanceof Error ? e.message : "No se pudieron cargar los datos.");
+        setError(errorMessage(e, "No se pudieron cargar los datos."));
       } finally {
         if (id === request.current) {
           setLoading(false);

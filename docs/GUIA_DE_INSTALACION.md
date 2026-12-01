@@ -86,6 +86,14 @@ npm test
 
 Recorren login, validaciones, protección de rutas, permisos por rol, el CRUD de libros con un préstamo completo y la rotación de tokens (con MySQL encendido).
 
+### 2.7 Formato del código
+
+```bash
+npm run format
+```
+
+Ordena el código con **Prettier** (mismo estilo en backend y frontend, definido en `.prettierrc.json` en la raíz). En el frontend también está `npm run format`, y `npm run lint` revisa errores comunes.
+
 ---
 
 ## 3. Frontend (app)

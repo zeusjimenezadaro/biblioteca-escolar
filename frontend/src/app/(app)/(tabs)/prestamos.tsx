@@ -2,24 +2,26 @@
 // Bibliotecario y admin: todos los pedidos, con aprobar, rechazar y registrar devolución.
 // Cada acción cambia solo esa tarjeta (con animación), sin recargar toda la lista.
 import { useState } from "react";
-import { LayoutAnimation, ScrollView, Text } from "react-native";
+import { LayoutAnimation, Text } from "react-native";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
 import { useTheme } from "../../../theme/ThemeProvider";
 import { useLoader } from "../../../hooks/useLoader";
 import { loansService } from "../../../services";
 import { adjustStock, publishBook } from "../../../utils/bookCache";
+import { errorMessage } from "../../../utils/errors";
 import { can, STATUS_LABELS } from "../../../utils/roles";
-import Chip from "../../../components/Chip";
-import ConfirmDialog from "../../../components/ConfirmDialog";
-import Grid from "../../../components/Grid";
-import LoanCard from "../../../components/LoanCard";
-import { FadeIn, Skeleton } from "../../../components/Motion";
-import Screen from "../../../components/Screen";
-import { Empty, ErrorState } from "../../../components/StateViews";
+import ChipBar from "../../../components/ui/ChipBar";
+import ConfirmDialog from "../../../components/ui/ConfirmDialog";
+import Grid from "../../../components/ui/Grid";
+import LoanCard from "../../../components/loans/LoanCard";
+import { FadeIn, Skeleton } from "../../../components/ui/Motion";
+import Screen from "../../../components/ui/Screen";
+import { Empty, ErrorState } from "../../../components/ui/StateViews";
 import type { Loan, LoanAction, LoanStatus } from "../../../types";
 
-const FILTERS: (LoanStatus | "")[] = ["", "pendiente", "aprobado", "devuelto", "rechazado"];
+const STATUSES: LoanStatus[] = ["pendiente", "aprobado", "devuelto", "rechazado"];
+const FILTERS = [{ value: "", label: "Todos" }, ...STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }))];
 
 // Animación suave cuando una tarjeta cambia de lugar o desaparece.
 const animateList = () => LayoutAnimation.configureNext(LayoutAnimation.create(260, "easeInEaseOut", "opacity"));
@@ -33,7 +35,9 @@ export default function Loans() {
   const [status, setStatus] = useState<LoanStatus | "">(staff ? "pendiente" : "");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [toDelete, setToDelete] = useState<Loan | null>(null); // Préstamo a confirmar antes de borrar.
-  const loans = useLoader(() => loansService.list(status || undefined).then((r) => r.items), [status], { cacheKey: `loans-${user?.id}` });
+  const loans = useLoader(() => loansService.list(status || undefined).then((r) => r.items), [status], {
+    cacheKey: `loans-${user?.id}`,
+  });
 
   // Aprobar, rechazar o registrar devolución.
   async function act(loan: Loan, action: LoanAction) {
@@ -47,8 +51,8 @@ export default function Loans() {
         (list ?? []).flatMap((x) => (x.id !== loan.id ? [x] : status && r.loan.status !== status ? [] : [r.loan])),
       );
       toast({ type: "success", text: r.message });
-    } catch (e) {
-      toast({ type: "error", text: e instanceof Error ? e.message : "No se pudo completar la acción." });
+    } catch (error) {
+      toast({ type: "error", text: errorMessage(error, "No se pudo completar la acción.") });
       loans.reload(); // Puede que otro bibliotecario lo haya cambiado: trae el estado real.
     } finally {
       setBusyId(null);
@@ -66,8 +70,8 @@ export default function Loans() {
       animateList();
       loans.setData((list) => (list ?? []).filter((x) => x.id !== loan.id));
       toast({ type: "success", text: r.message });
-    } catch (e) {
-      toast({ type: "error", text: e instanceof Error ? e.message : "No se pudo eliminar." });
+    } catch (error) {
+      toast({ type: "error", text: errorMessage(error, "No se pudo eliminar.") });
     } finally {
       setBusyId(null);
       setToDelete(null);
@@ -78,15 +82,13 @@ export default function Loans() {
   return (
     <Screen refreshing={loans.refreshing} onRefresh={loans.refresh}>
       <Text style={s.muted}>
-        {staff ? "Revisá los pedidos de los alumnos y registrá las devoluciones." : "Seguí el estado de los libros que pediste."}
+        {staff
+          ? "Revisá los pedidos de los alumnos y registrá las devoluciones."
+          : "Seguí el estado de los libros que pediste."}
       </Text>
 
       {/* Filtro por estado */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
-        {FILTERS.map((f) => (
-          <Chip key={f || "todos"} label={f ? STATUS_LABELS[f] : "Todos"} active={status === f} onPress={() => setStatus(f)} />
-        ))}
-      </ScrollView>
+      <ChipBar options={FILTERS} value={status} onChange={(value) => setStatus(value as LoanStatus | "")} />
 
       {loans.loading ? (
         <Grid>
@@ -126,7 +128,11 @@ export default function Loans() {
       <ConfirmDialog
         visible={!!toDelete}
         title={isAdmin ? "Eliminar registro" : "Cancelar pedido"}
-        text={isAdmin ? `Se eliminará el préstamo de «${toDelete?.bookTitle}». No se puede deshacer.` : `¿Cancelar el pedido de «${toDelete?.bookTitle}»?`}
+        text={
+          isAdmin
+            ? `Se eliminará el préstamo de «${toDelete?.bookTitle}». No se puede deshacer.`
+            : `¿Cancelar el pedido de «${toDelete?.bookTitle}»?`
+        }
         confirmLabel={isAdmin ? "Eliminar" : "Sí, cancelar"}
         loading={busyId === toDelete?.id}
         onConfirm={confirmDelete}

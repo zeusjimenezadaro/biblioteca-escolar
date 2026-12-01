@@ -9,7 +9,9 @@ export function notFoundHandler(_req, res) {
 // Express llama a esta función cuando un controlador lanza un error.
 export function errorHandler(error, _req, res, _next) {
   if (error instanceof HttpError) {
-    return res.status(error.status).json({ ok: false, message: error.message, ...(error.details && { errors: error.details }) });
+    return res
+      .status(error.status)
+      .json({ ok: false, message: error.message, ...(error.details && { errors: error.details }) });
   }
   if (error.type === "entity.parse.failed") {
     return res.status(400).json({ ok: false, message: "El cuerpo debe ser un JSON válido." });

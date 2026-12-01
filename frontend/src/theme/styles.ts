@@ -12,6 +12,7 @@ export function makeStyles(c: Colors) {
     row: { flexDirection: "row", gap: 10, alignItems: "center" },
     wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     flex: { flex: 1 },
+    fill: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }, // Ocupa todo el padre (fondos).
     center: { alignItems: "center", justifyContent: "center" },
 
     // Textos
@@ -74,7 +75,14 @@ export function makeStyles(c: Colors) {
       gap: 8,
       overflow: "hidden",
     },
-    buttonText: { color: c.onAccent, fontSize: 16, fontWeight: "800", textAlign: "center", flexShrink: 1, letterSpacing: 0.2 },
+    buttonText: {
+      color: c.onAccent,
+      fontSize: 16,
+      fontWeight: "800",
+      textAlign: "center",
+      flexShrink: 1,
+      letterSpacing: 0.2,
+    },
     buttonSecondary: { backgroundColor: c.card, borderWidth: 1.5, borderColor: c.accent },
     buttonSecondaryText: { color: c.accent },
     buttonDanger: { backgroundColor: c.error },
@@ -102,20 +110,50 @@ export function makeStyles(c: Colors) {
     messageText: { flex: 1, fontSize: 14, lineHeight: 20 },
 
     // Insignias de rol y estado
-    badge: { alignSelf: "flex-start", flexDirection: "row", gap: 6, alignItems: "center", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
+    badge: {
+      alignSelf: "flex-start",
+      flexDirection: "row",
+      gap: 6,
+      alignItems: "center",
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 12,
+    },
     badgeText: { fontSize: 12, fontWeight: "700" },
 
     // Avatar con iniciales
-    avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: c.accentSoft, alignItems: "center", justifyContent: "center" },
+    avatar: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: c.accentSoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
     avatarText: { fontSize: 20, fontWeight: "800", color: c.accent },
 
     // Estadísticas de la pantalla de inicio (alto fijo: todas las tarjetas miden lo mismo)
     stat: { height: 156, justifyContent: "space-between", gap: 0 },
     statValue: { fontSize: 32, lineHeight: 38, fontWeight: "900", color: c.ink, fontVariant: ["tabular-nums"] },
-    statLabel: { fontSize: 13, lineHeight: 18, color: c.muted },
+    statLabel: { height: 36, fontSize: 13, lineHeight: 18, color: c.muted },
+    shortcut: { height: 82, flexDirection: "row", alignItems: "center", gap: 14 },
+    bookCard: { height: 150, flexDirection: "row", alignItems: "center", gap: 14 },
+
+    // Cuadrado redondeado con un ícono (estadísticas, accesos, preferencias)
+    iconBox: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+
+    // Avatar con borde claro sobre la tarjeta de portada
+    heroAvatar: { borderRadius: 999, borderWidth: 3, borderColor: "rgba(255,255,255,0.6)" },
 
     // Fila de dato (etiqueta y valor)
-    infoRow: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 8, borderBottomWidth: 1, borderColor: c.line },
+    infoRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      gap: 12,
+      paddingVertical: 8,
+      borderBottomWidth: 1,
+      borderColor: c.line,
+    },
     infoLabel: { fontSize: 14, fontWeight: "600", color: c.ink },
     infoValue: { fontSize: 14, color: c.muted, flexShrink: 1, textAlign: "right" },
 
@@ -136,13 +174,32 @@ export function makeStyles(c: Colors) {
       shadowOffset: { width: 0, height: 4 },
     },
 
+    // Ícono de la barra de pestañas
+    tabIcon: { width: 52, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
+    tabPill: { borderRadius: 15 },
+
     // Separador «o continuá con»
     divider: { flexDirection: "row", alignItems: "center", gap: 10 },
     dividerLine: { flex: 1, height: 1, backgroundColor: c.line },
 
     // Ventana de confirmación
-    overlay: { flex: 1, backgroundColor: "rgba(8,12,24,0.6)", alignItems: "center", justifyContent: "center", padding: 24 },
-    dialog: { width: "100%", maxWidth: 420, backgroundColor: c.card, borderRadius: 26, padding: 22, gap: 12, borderWidth: 1, borderColor: c.line },
+    overlay: {
+      flex: 1,
+      backgroundColor: "rgba(8,12,24,0.6)",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 24,
+    },
+    dialog: {
+      width: "100%",
+      maxWidth: 420,
+      backgroundColor: c.card,
+      borderRadius: 26,
+      padding: 22,
+      gap: 12,
+      borderWidth: 1,
+      borderColor: c.line,
+    },
 
     // Aviso emergente (toast)
     toast: {
