@@ -1,12 +1,13 @@
-// Contenedor para pantallas con formularios: en iPhone sube el contenido para que el teclado no lo tape.
+// Contenedor para pantallas con formularios: achica la pantalla cuando aparece el teclado,
+// así el campo en el que se escribe queda a la vista (en iPhone y en Android).
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform } from "react-native";
+import { KeyboardAvoidingView } from "react-native";
 import { useTheme } from "../../theme/ThemeProvider";
 
 export default function KeyboardScreen({ children }: { children: ReactNode }) {
   const { s } = useTheme();
   return (
-    <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={s.flex} behavior="padding">
       {children}
     </KeyboardAvoidingView>
   );

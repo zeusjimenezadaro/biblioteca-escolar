@@ -51,8 +51,8 @@ export default function Home() {
         <ErrorState text={stats.error} onRetry={stats.retry} />
       ) : (
         <Grid min={2}>
-          {(stats.data ? statsFor(stats.data) : []).map((stat, i) => (
-            <FadeIn key={stat.key} index={i}>
+          {(stats.data ? statsFor(stats.data) : []).map(({ key, ...stat }, i) => (
+            <FadeIn key={key} index={i}>
               <StatCard {...stat} />
             </FadeIn>
           ))}

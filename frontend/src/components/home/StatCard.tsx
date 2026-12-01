@@ -26,7 +26,7 @@ const toneColors = (colors: Colors, tone: Tone) =>
     error: [colors.errorSoft, colors.error],
   })[tone];
 
-export default function StatCard({ icon, value, label, tone }: Stat) {
+export default function StatCard({ icon, value, label, tone }: Omit<Stat, "key">) {
   const { s, colors } = useTheme();
   const [background, foreground] = toneColors(colors, tone);
   return (
